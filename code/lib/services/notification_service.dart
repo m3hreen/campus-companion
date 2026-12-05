@@ -9,6 +9,32 @@ import '../models/assignment.dart';
 class NotificationService {
   NotificationService._();
 
+  // for the reminders
+  static const List<Duration> _reminderTimes = [
+    Duration(hours: 24),
+    Duration(hours: 12),
+    Duration(hours: 5),
+    Duration(hours: 1),
+    Duration(minutes: 30),
+    Duration(minutes: 10),
+  ];
+
+
+  static const List<String> _reminderLabels = [
+    '24 hours',
+    '12 hours',
+    '5 hours',
+    '1 hour',
+    '30 minutes',
+    '10 minutes',
+  ];
+
+  int _notificationId(int assignmentId, int reminderIndex) {
+    return (assignmentId.hashCode & 0x0FFFFFFF) * 10 +
+        reminderIndex;
+  }
+
+
   static final NotificationService instance = NotificationService._();
 
   final FlutterLocalNotificationsPlugin _plugin =
@@ -108,7 +134,7 @@ class NotificationService {
     if (!await notificationsAllowed()) return;
 
     await _plugin.show(
-      id: assignment.id,
+      id: _notificationId(assignment.id, _reminderTimes.length), // gives the immediate notification its own id
       title: assignment.title,
       body: '${assignment.course}. Tap to view the assignment.',
       notificationDetails: _details,
@@ -126,28 +152,39 @@ class NotificationService {
     await initialize();
 
     // Remove the old reminder before replacing it.
-    await _plugin.cancel(id: assignment.id);
+    await cancelAssignment(assignment.id);
 
     if (assignment.isCompleted || !assignment.dueDate.isAfter(DateTime.now())) {
       return;
     }
 
     if (!await notificationsAllowed()) return;
+    final DateTime now = DateTime.now();
+    // Schedule all six reminders.
+    for (int i = 0; i < _reminderTimes.length; i++) {
+      final Duration reminderTime = _reminderTimes[i];
 
-    await _plugin.zonedSchedule(
-      id: assignment.id,
-      title: 'Assignment due: ${assignment.title}',
-      body: '${assignment.course}. Tap to view the assignment.',
+      final DateTime notificationTime = assignment.dueDate.subtract(reminderTime);
 
-      // Preserve the exact instant chosen in the date and time pickers.
-      scheduledDate: tz.TZDateTime.from(assignment.dueDate, tz.UTC),
-      notificationDetails: _details,
-      payload: '${assignment.id}',
+      // Skip reminders whose scheduled time has already passed.
+      if (!notificationTime.isAfter(now)) continue;
 
-      // Avoid requesting special exact-alarm access.
-      // Android may delay delivery to manage battery usage.
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-    );
+      await _plugin.zonedSchedule(
+        id: _notificationId(assignment.id, i),
+        title: 'Assignment deadline approaching!',
+        body: '${assignment.title} for ${assignment.course} '
+            'is due in ${_reminderLabels[i]}.',
+
+        // Preserve the exact instant chosen in the date and time pickers.
+        scheduledDate: tz.TZDateTime.from(notificationTime, tz.local),
+        notificationDetails: _details,
+        payload: '${assignment.id}',
+        androidScheduleMode:
+        // Avoid requesting special exact-alarm access.
+        // Android may delay delivery to manage battery usage.
+        AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
   }
 
   // --------------------------------------------------
@@ -159,7 +196,13 @@ class NotificationService {
     if (!isSupported) return;
 
     await initialize();
-    await _plugin.cancel(id: assignmentId);
+
+    // Cancel all six reminders.
+    for (int i = 0; i <= _reminderTimes.length; i++) {
+      await _plugin.cancel(
+        id: _notificationId(assignmentId, i),
+      );
+    }
   }
 
   // Used when the user turns assignment reminders off.

@@ -264,12 +264,15 @@ class _MainScreenState extends State<MainScreen> {
               _notificationError = null;
             });
           }
-        } catch (_) {
+        } catch (e, stackTrace) {
+          debugPrint('REMINDER SYNCHRONIZATION FAILED: $e');
+          debugPrint('STACK TRACE: $stackTrace');
+
           if (mounted) {
             setState(() {
               _notificationError =
-                  'Data saved, but reminders could not be updated. '
-                  'Check Android notification permission and tap Retry.';
+              'Data saved, but reminders could not be updated. '
+                  'Check the debug console for the actual error.';
             });
           }
         }
