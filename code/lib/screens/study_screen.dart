@@ -32,6 +32,16 @@ class StudyScreen extends StatefulWidget {
 }
 
 class _StudyScreenState extends State<StudyScreen> {
+  @override
+  void didUpdateWidget(covariant StudyScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Check whether the selected course still exists.
+    if (_course != null && !widget.courses.contains(_course)) {
+      // Clear the selection if the course was renamed or deleted.
+      _course = null;
+    }
+  }
   static const List<int> _sessionLengths = [1, 5, 15, 25, 45, 60];
 
   // The stopwatch measures time. The timer refreshes the number on screen.
@@ -238,7 +248,7 @@ class _StudyScreenState extends State<StudyScreen> {
           ),
         ),
         DropdownButtonFormField<String>(
-          initialValue: _course,
+          initialValue: widget.courses.contains(_course) ? _course : null,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Study course'),
           items: [
@@ -253,10 +263,10 @@ class _StudyScreenState extends State<StudyScreen> {
           onChanged: _hasSession
               ? null
               : (value) {
-            setState(() {
-              _course = value;
-            });
-          },
+                setState(() {
+                  _course = value;
+                });
+              },
         ),
         const SizedBox(height: 16),
         _buildModePicker(),
