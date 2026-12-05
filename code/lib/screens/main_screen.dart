@@ -16,6 +16,7 @@ import 'home_screen.dart';
 import 'insights_screen.dart';
 import 'settings_screen.dart';
 import 'study_screen.dart';
+import '../dialogs/edit_course_dialog.dart';
 
 // Owns shared data, storage, navigation and assignment reminder callbacks.
 class MainScreen extends StatefulWidget {
@@ -584,7 +585,130 @@ class _MainScreenState extends State<MainScreen> {
     showAppFeedback(context, 'Course added');
   }
 
+  // Renames a course and updates all of its assignments.
+  Future<void> _editCourse(String course) async {
+    // Open the dialog and wait for the user to save or cancel.
+    final String? newName = await showDialog<String>(
+      context: context,
+      builder: (_) => EditCourseDialog(courses: _courses, course: course),
+    );
+
+    // Stop if the screen is gone, the user cancelled,
+    // or the name did not change.
+    if (!mounted || newName == null || newName == course) return;
+
+    // Find the course's position in the list.
+    final int courseIndex = _courses.indexOf(course);
+    if (courseIndex < 0) return;
+
+    // Update the screen and save the changes.
+    _updateAcademics(() {
+      _courses[courseIndex] = newName;
+
+      // Move this course's assignments to the new name.
+      for (int i = 0; i < _assignments.length; i++) {
+        final Assignment old = _assignments[i];
+
+        if (old.course == course) {
+          // course is final, so create a replacement assignment.
+          // Every other value is copied from the old one.
+          _assignments[i] = Assignment(
+            id: old.id,
+            title: old.title,
+            course: newName,
+            dueDate: old.dueDate,
+            isCompleted: old.isCompleted,
+            description: old.description,
+            priority: old.priority,
+          );
+          _completionRevisions.remove(old);
+        }
+      }
+    });
+
+    showAppFeedback(context, 'Course updated');
+  }
+
+  // Deletes a course and its assignments, with an Undo option.
+  Future<void> _deleteCourse(String course) async {
+    // Make a list of the assignments that belong to this course.
+    // We keep it so they can be restored by Undo.
+    final List<Assignment> removed = _assignments
+        .where((assignment) => assignment.course == course)
+        .toList();
+
+    // Ask the user to confirm before deleting.
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete course?'),
+        content: Text(
+          'Delete "$course" and its ${removed.length} assignment(s)?',
+        ),
+        actions: [
+          // Returns false, so nothing is deleted.
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          // Returns true, so deletion continues.
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    // Stop unless the user pressed Delete.
+    if (!mounted || confirmed != true) return;
+
+    // Remember the course's position for Undo.
+    final int index = _courses.indexOf(course);
+    if (index < 0) return;
+
+    _updateAcademics(() {
+      _courses.removeAt(index);
+
+      // Remove each assignment belonging to the course.
+      for (final Assignment assignment in removed) {
+        _assignments.remove(assignment);
+
+        // Invalidate older completion Undo actions.
+        _completionRevisions[assignment] =
+            (_completionRevisions[assignment] ?? 0) + 1;
+      }
+    });
+
+    showAppFeedback(
+      context,
+      'Course deleted',
+      // Runs only if the user taps Undo.
+      onUndo: () {
+        // Don't restore if a course with this name was added again.
+        if (!mounted || _courses.contains(course)) return;
+
+        // Use the old position, or the end if the list became shorter.
+        final int restoreIndex = index <= _courses.length
+            ? index
+            : _courses.length;
+
+        _updateAcademics(() {
+          // Restore the course and all of its assignments.
+          _courses.insert(restoreIndex, course);
+          _assignments.addAll(removed);
+        });
+      },
+    );
+  }
+
   Future<void> _addAssignment() async {
+    // An assignment needs a course, so stop if there are none.
+    if (_courses.isEmpty) {
+      showAppFeedback(context, 'Add a course first');
+      return;
+    }
+
     final Assignment? assignment = await showDialog<Assignment>(
       context: context,
       builder: (_) => AddAssignmentDialog(courses: _courses),
@@ -643,6 +767,8 @@ class _MainScreenState extends State<MainScreen> {
             _completionRevisions[assignment] != revision) {
           return;
         }
+
+        if (!_courses.contains(assignment.course)) return;
 
         _updateAcademics(() {
           assignment.isCompleted = wasCompleted;
@@ -752,6 +878,8 @@ class _MainScreenState extends State<MainScreen> {
         assignments: _assignments,
         onAddCourse: _addCourse,
         onAddAssignment: _addAssignment,
+        onEditCourse: _editCourse,
+        onDeleteCourse: _deleteCourse,
         onEdit: _editAssignment,
         onDelete: _deleteAssignment,
         onToggle: _toggleAssignment,

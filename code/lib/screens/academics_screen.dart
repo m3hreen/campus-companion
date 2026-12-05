@@ -10,6 +10,8 @@ class AcademicsScreen extends StatefulWidget {
     required this.assignments,
     required this.onAddCourse,
     required this.onAddAssignment,
+    required this.onEditCourse,
+    required this.onDeleteCourse,
     required this.onEdit,
     required this.onDelete,
     required this.onToggle,
@@ -21,6 +23,8 @@ class AcademicsScreen extends StatefulWidget {
   // These functions let this screen ask MainScreen to change the shared list.
   final VoidCallback onAddCourse;
   final VoidCallback onAddAssignment;
+  final ValueChanged<String> onEditCourse;
+  final ValueChanged<String> onDeleteCourse;
   final ValueChanged<Assignment> onEdit;
   final ValueChanged<Assignment> onDelete;
   final ValueChanged<Assignment> onToggle;
@@ -111,6 +115,12 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Reset the filter if the selected course was renamed or deleted.
+    // Otherwise, this screen would filter by a name that no longer exists.
+    if (_selectedCourse != null &&
+        !widget.courses.contains(_selectedCourse)) {
+      _selectedCourse = null;
+    }
     final List<Assignment> visible = _getVisibleAssignments();
     final TextTheme textTheme = Theme.of(context).textTheme;
 
@@ -158,6 +168,26 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
                 },
               ),
           ],
+        ),
+        // Only show these buttons when a specific course is selected.
+        if (_selectedCourse != null)
+        // Wrap moves a button to the next line if space runs out.
+          Wrap(
+            spacing: 8,
+            children: [
+              // Asks MainScreen to rename the selected course.
+              TextButton.icon(
+                onPressed: () => widget.onEditCourse(_selectedCourse!),
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Edit course'),
+              ),
+              // Asks MainScreen to delete the selected course.
+              TextButton.icon(
+                onPressed: () => widget.onDeleteCourse(_selectedCourse!),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Delete course'),
+              ),
+            ],
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
