@@ -19,7 +19,6 @@ class NotificationService {
     Duration(minutes: 10),
   ];
 
-
   static const List<String> _reminderLabels = [
     '24 hours',
     '12 hours',
@@ -30,10 +29,12 @@ class NotificationService {
   ];
 
   int _notificationId(int assignmentId, int reminderIndex) {
-    return (assignmentId.hashCode & 0x0FFFFFFF) * 10 +
-        reminderIndex;
-  }
+    // Reserve eight slots: six advance reminders and one immediate reminder.
+    RangeError.checkValueInInterval(reminderIndex, 0, 7);
 
+    // Keep the result within Android's signed 32-bit notification ID range.
+    return (assignmentId.hashCode & 0x0FFFFFFF) * 8 + reminderIndex;
+  }
 
   static final NotificationService instance = NotificationService._();
 
@@ -134,7 +135,10 @@ class NotificationService {
     if (!await notificationsAllowed()) return;
 
     await _plugin.show(
-      id: _notificationId(assignment.id, _reminderTimes.length), // gives the immediate notification its own id
+      id: _notificationId(
+        assignment.id,
+        _reminderTimes.length,
+      ), // gives the immediate notification its own id
       title: assignment.title,
       body: '${assignment.course}. Tap to view the assignment.',
       notificationDetails: _details,
@@ -164,7 +168,9 @@ class NotificationService {
     for (int i = 0; i < _reminderTimes.length; i++) {
       final Duration reminderTime = _reminderTimes[i];
 
-      final DateTime notificationTime = assignment.dueDate.subtract(reminderTime);
+      final DateTime notificationTime = assignment.dueDate.subtract(
+        reminderTime,
+      );
 
       // Skip reminders whose scheduled time has already passed.
       if (!notificationTime.isAfter(now)) continue;
@@ -172,7 +178,8 @@ class NotificationService {
       await _plugin.zonedSchedule(
         id: _notificationId(assignment.id, i),
         title: 'Assignment deadline approaching!',
-        body: '${assignment.title} for ${assignment.course} '
+        body:
+            '${assignment.title} for ${assignment.course} '
             'is due in ${_reminderLabels[i]}.',
 
         // Preserve the exact instant chosen in the date and time pickers.
@@ -180,9 +187,9 @@ class NotificationService {
         notificationDetails: _details,
         payload: '${assignment.id}',
         androidScheduleMode:
-        // Avoid requesting special exact-alarm access.
-        // Android may delay delivery to manage battery usage.
-        AndroidScheduleMode.inexactAllowWhileIdle,
+            // Avoid requesting special exact-alarm access.
+            // Android may delay delivery to manage battery usage.
+            AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }
   }
@@ -199,9 +206,7 @@ class NotificationService {
 
     // Cancel all six reminders.
     for (int i = 0; i <= _reminderTimes.length; i++) {
-      await _plugin.cancel(
-        id: _notificationId(assignmentId, i),
-      );
+      await _plugin.cancel(id: _notificationId(assignmentId, i));
     }
   }
 
