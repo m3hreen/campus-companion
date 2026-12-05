@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:code/main.dart';
 import 'package:code/utils/app_feedback.dart';
 
@@ -13,6 +13,8 @@ void main() {
     'dexterous.com/flutter/local_notifications',
   );
 
+  // Register Android's implementation before mocking its platform calls.
+  AndroidFlutterLocalNotificationsPlugin.registerWith();
   setUp(() {
     // Start each test with empty storage, independent of device settings.
     SharedPreferences.setMockInitialValues({});
@@ -29,6 +31,10 @@ void main() {
             case 'areNotificationsEnabled':
             case 'requestNotificationsPermission':
               return false;
+            case 'pendingNotificationRequests':
+            case 'getActiveNotifications':
+              return [];
+
             default:
               return null;
           }
