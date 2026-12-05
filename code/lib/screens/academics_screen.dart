@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/assignment.dart';
+import '../widgets/assignment_calendar.dart';
 
-// Shows the courses and assignments that MainScreen passes in.
+// Displays shared courses and assignments in list or calendar view.
 class AcademicsScreen extends StatefulWidget {
   const AcademicsScreen({
     super.key,
@@ -20,7 +21,7 @@ class AcademicsScreen extends StatefulWidget {
   final List<String> courses;
   final List<Assignment> assignments;
 
-  // These functions let this screen ask MainScreen to change the shared list.
+  // MainScreen owns changes, storage, notifications and Undo.
   final VoidCallback onAddCourse;
   final VoidCallback onAddAssignment;
   final ValueChanged<String> onEditCourse;
@@ -34,24 +35,23 @@ class AcademicsScreen extends StatefulWidget {
 }
 
 class _AcademicsScreenState extends State<AcademicsScreen> {
-  // A null course means "All courses" is selected.
+  // --------------------------------------------------
+  // FILTER AND VIEW STATE
+  // --------------------------------------------------
+
+  // Null means all courses.
   String? _selectedCourse;
   bool _showCompleted = true;
+  bool _calendarView = false;
 
-  List<Assignment> _getVisibleAssignments() {
-    // Make a separate list so filtering and sorting only affect this screen.
-    final List<Assignment> visible = widget.assignments.where((assignment) {
-      final bool matchesCourse =
-          _selectedCourse == null || assignment.course == _selectedCourse;
-      final bool matchesCompletion =
-          _showCompleted || !assignment.isCompleted;
+  @override
+  void didUpdateWidget(covariant AcademicsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
 
-      return matchesCourse && matchesCompletion;
-    }).toList();
-
-    // Show the assignments with the earliest due dates first.
-    visible.sort((first, second) => first.dueDate.compareTo(second.dueDate));
-    return visible;
+    // A renamed or deleted course must not leave an obsolete filter active.
+    if (_selectedCourse != null && !widget.courses.contains(_selectedCourse)) {
+      _selectedCourse = null;
+    }
   }
 
   void _selectCourse(String? course) {
@@ -59,6 +59,26 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
       _selectedCourse = course;
     });
   }
+
+  List<Assignment> _getVisibleAssignments() {
+    // Filter a separate list without changing the parent's shared data.
+    final List<Assignment> visible = widget.assignments.where((assignment) {
+      final bool matchesCourse =
+          _selectedCourse == null || assignment.course == _selectedCourse;
+
+      final bool matchesCompletion = _showCompleted || !assignment.isCompleted;
+
+      return matchesCourse && matchesCompletion;
+    }).toList();
+
+    visible.sort((first, second) => first.dueDate.compareTo(second.dueDate));
+
+    return visible;
+  }
+
+  // --------------------------------------------------
+  // ASSIGNMENT LIST CARD
+  // --------------------------------------------------
 
   Widget _buildAssignmentCard(BuildContext context, Assignment assignment) {
     final DateTime dueDate = assignment.dueDate;
@@ -92,6 +112,8 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(assignment.description),
               ),
+
+            // Wrap keeps actions usable when the available width is small.
             Wrap(
               spacing: 8,
               children: [
@@ -113,14 +135,12 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
     );
   }
 
+  // --------------------------------------------------
+  // BUILD ACADEMICS SCREEN
+  // --------------------------------------------------
+
   @override
   Widget build(BuildContext context) {
-    // Reset the filter if the selected course was renamed or deleted.
-    // Otherwise, this screen would filter by a name that no longer exists.
-    if (_selectedCourse != null &&
-        !widget.courses.contains(_selectedCourse)) {
-      _selectedCourse = null;
-    }
     final List<Assignment> visible = _getVisibleAssignments();
     final TextTheme textTheme = Theme.of(context).textTheme;
 
@@ -129,6 +149,8 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
       children: [
         Text('Courses & assignments', style: textTheme.headlineSmall),
         const SizedBox(height: 12),
+
+        // Add actions remain available in either view.
         Wrap(
           spacing: 12,
           runSpacing: 8,
@@ -146,10 +168,13 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
           ],
         ),
         const SizedBox(height: 16),
-        Text('Courses (${widget.courses.length})', style: textTheme.titleMedium),
+        Text(
+          'Courses (${widget.courses.length})',
+          style: textTheme.titleMedium,
+        ),
         const SizedBox(height: 8),
 
-        // Tapping a course shows its assignments. Tapping it again shows all.
+        // The same course filter applies to both the list and calendar.
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -163,51 +188,82 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
               ChoiceChip(
                 label: Text(course),
                 selected: _selectedCourse == course,
-                onSelected: (bool selected) {
+                onSelected: (selected) {
                   _selectCourse(selected ? course : null);
                 },
               ),
           ],
         ),
-        // Only show these buttons when a specific course is selected.
+
+        // Preserve the existing course rename and delete actions.
         if (_selectedCourse != null)
-        // Wrap moves a button to the next line if space runs out.
           Wrap(
             spacing: 8,
             children: [
-              // Asks MainScreen to rename the selected course.
               TextButton.icon(
                 onPressed: () => widget.onEditCourse(_selectedCourse!),
                 icon: const Icon(Icons.edit_outlined),
                 label: const Text('Edit course'),
               ),
-              // Asks MainScreen to delete the selected course.
               TextButton.icon(
                 onPressed: () => widget.onDeleteCourse(_selectedCourse!),
                 icon: const Icon(Icons.delete_outline),
                 label: const Text('Delete course'),
               ),
             ],
-        ),
+          ),
+
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Show completed assignments'),
           value: _showCompleted,
-          onChanged: (bool value) {
+          onChanged: (value) {
             setState(() {
               _showCompleted = value;
             });
           },
         ),
-        Text('Assignments (${visible.length})', style: textTheme.titleMedium),
-        const SizedBox(height: 8),
-        if (visible.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(24),
-            child: Text('No assignments match this view.'),
+        const SizedBox(height: 12),
+
+        // Change presentation without changing assignment data.
+        Align(
+          alignment: Alignment.centerLeft,
+          child: SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment<bool>(
+                value: false,
+                label: Text('List'),
+                icon: Icon(Icons.list_outlined),
+              ),
+              ButtonSegment<bool>(
+                value: true,
+                label: Text('Calendar'),
+                icon: Icon(Icons.calendar_month_outlined),
+              ),
+            ],
+            selected: {_calendarView},
+            onSelectionChanged: (selection) {
+              setState(() {
+                _calendarView = selection.first;
+              });
+            },
           ),
-        for (final Assignment assignment in visible)
-          _buildAssignmentCard(context, assignment),
+        ),
+        const SizedBox(height: 20),
+
+        if (_calendarView)
+          AssignmentCalendar(assignments: visible, onToggle: widget.onToggle)
+        else ...[
+          Text('Assignments (${visible.length})', style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          if (visible.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('No assignments match this view.'),
+            ),
+          for (final Assignment assignment in visible)
+            _buildAssignmentCard(context, assignment),
+        ],
       ],
     );
   }
