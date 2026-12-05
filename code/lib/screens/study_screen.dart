@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../models/study_session.dart';
+import '../services/notification_service.dart';
 import '../utils/app_feedback.dart';
 import '../widgets/daily_goal_card.dart';
 
-// Lets the user time a study session, save it, and change their daily goal.
+// Times study sessions and reports saved sessions and goals to MainScreen.
 class StudyScreen extends StatefulWidget {
   const StudyScreen({
     super.key,
@@ -23,7 +24,6 @@ class StudyScreen extends StatefulWidget {
   final int goalMinutes;
   final int studiedSeconds;
 
-  // MainScreen uses these functions to update the shared information.
   final ValueChanged<StudySession> onSaveSession;
   final ValueChanged<int> onGoalChanged;
 
@@ -31,27 +31,26 @@ class StudyScreen extends StatefulWidget {
   State<StudyScreen> createState() => _StudyScreenState();
 }
 
-class _StudyScreenState extends State<StudyScreen> {
-  @override
-  void didUpdateWidget(covariant StudyScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
+class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
+  // --------------------------------------------------
+  // TIMER STATE
+  // --------------------------------------------------
 
-    // Check whether the selected course still exists.
-    if (_course != null && !widget.courses.contains(_course)) {
-      // Clear the selection if the course was renamed or deleted.
-      _course = null;
-    }
-  }
   static const List<int> _sessionLengths = [1, 5, 15, 25, 45, 60];
 
-  // The stopwatch measures time. The timer refreshes the number on screen.
   final Stopwatch _watch = Stopwatch();
+  final NotificationService _notifications = NotificationService.instance;
+
   Timer? _ticker;
 
   String? _course;
   int _minutes = 25;
+
   bool _finished = false;
   bool _stopwatchMode = false;
+  bool _busy = false;
+  bool _permissionAsked = false;
+  bool _completionAlertScheduled = false;
 
   int get _elapsed => _watch.elapsed.inSeconds;
 
@@ -60,102 +59,327 @@ class _StudyScreenState extends State<StudyScreen> {
     return (targetSeconds - _elapsed).clamp(0, targetSeconds).toInt();
   }
 
-  // A paused session still counts as started, even before one second passes.
-  bool get _hasSession =>
-      _watch.isRunning || _watch.elapsedMicroseconds > 0;
+  // A paused session still counts as started.
+  bool get _hasSession => _watch.isRunning || _watch.elapsedMicroseconds > 0;
 
   String get _displayTime {
     final int seconds = _stopwatchMode ? _elapsed : _remaining;
     final String minutesText = (seconds ~/ 60).toString().padLeft(2, '0');
     final String secondsText = (seconds % 60).toString().padLeft(2, '0');
+
     return '$minutesText:$secondsText';
   }
 
   String get _statusText {
+    if (_course == null && _hasSession) {
+      return 'Choose a course to continue or save';
+    }
+
     if (_finished) return 'Complete — save your session';
+
     if (_watch.isRunning) {
       return _stopwatchMode ? 'Stopwatch running' : 'Studying';
     }
+
     return _hasSession ? 'Paused' : 'Ready to study';
   }
 
-  void _start() {
-    if (_course == null) {
+  // --------------------------------------------------
+  // LIFECYCLE
+  // --------------------------------------------------
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Refresh immediately after returning from the background.
+    if (state == AppLifecycleState.resumed && mounted) {
+      _refreshClock();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant StudyScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // A renamed or deleted course must not leave an invalid dropdown value.
+    if (_course != null && !widget.courses.contains(_course)) {
+      _course = null;
+      _watch.stop();
+      _ticker?.cancel();
+      _completionAlertScheduled = false;
+
+      // Keep elapsed time. The user can select another course and save it.
+      unawaited(_cancelCompletionAlert());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _ticker?.cancel();
+    _watch.stop();
+
+    // Do not cancel the Android alarm here:
+    // it can still alert if the app is closed before the countdown ends.
+    super.dispose();
+  }
+
+  // --------------------------------------------------
+  // COUNTDOWN DISPLAY AND COMPLETION
+  // --------------------------------------------------
+
+  void _startTicker() {
+    _ticker?.cancel();
+
+    _ticker = Timer.periodic(
+      const Duration(milliseconds: 250),
+      (_) => _refreshClock(),
+    );
+  }
+
+  void _refreshClock() {
+    if (!mounted) return;
+
+    if (!_stopwatchMode && !_finished && _watch.isRunning && _remaining == 0) {
+      _watch.stop();
+      _ticker?.cancel();
+
+      setState(() {
+        _finished = true;
+      });
+
+      // Android already owns the scheduled notification.
+      // Keep the snackbar as useful feedback while the app is visible.
+      showAppFeedback(context, 'Timer complete! Save your study session.');
+      return;
+    }
+
+    setState(() {});
+  }
+
+  // --------------------------------------------------
+  // START AND RESUME
+  // --------------------------------------------------
+
+  Future<void> _start() async {
+    if (_busy || _finished) return;
+
+    final String? course = _course;
+
+    if (course == null) {
       showAppFeedback(context, 'Choose a course first');
       return;
     }
-    if (_finished) return;
 
-    _watch.start();
-    _ticker?.cancel();
-
-    _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) {
-      if (!mounted) return;
-
-      // Only the countdown stops when it reaches zero.
-      if (!_stopwatchMode && _remaining == 0) {
-        _watch.stop();
-        _ticker?.cancel();
-        setState(() {
-          _finished = true;
-        });
-        showAppFeedback(context, 'Timer complete! Save your study session.');
-        return;
-      }
-
-      setState(() {});
+    setState(() {
+      _busy = true;
     });
 
-    setState(() {});
+    try {
+      bool canNotify = false;
+
+      // Ask only when starting a countdown, not when opening the screen.
+      if (!_stopwatchMode && _notifications.isSupported) {
+        try {
+          canNotify = await _notifications.notificationsAllowed();
+
+          if (!canNotify && !_permissionAsked) {
+            _permissionAsked = true;
+            canNotify = await _notifications.requestPermission();
+          }
+        } catch (_) {
+          if (mounted) {
+            showAppFeedback(
+              context,
+              'Could not check notification permission. '
+              'The timer can still run.',
+            );
+          }
+        }
+      }
+
+      // The course could have changed while permission was being requested.
+      if (!mounted || _course != course) return;
+
+      _watch.start();
+      _startTicker();
+
+      setState(() {
+        _completionAlertScheduled = false;
+      });
+
+      if (!_stopwatchMode && canNotify) {
+        try {
+          // Use remaining microseconds so pausing and resuming do not
+          // restart the full duration or repeatedly round the finish time.
+          final int targetMicroseconds = Duration(minutes: _minutes)
+              .inMicroseconds;
+
+          final int remainingMicroseconds =
+              (targetMicroseconds - _watch.elapsedMicroseconds)
+                  .clamp(0, targetMicroseconds)
+                  .toInt();
+
+          final bool scheduled = await _notifications.scheduleStudyCompletion(
+            course: course,
+            finishAt: DateTime.now().add(
+              Duration(microseconds: remainingMicroseconds),
+            ),
+          );
+
+          if (!mounted) return;
+
+          // A course rename/delete may have paused the timer meanwhile.
+          if (_course != course || (!_watch.isRunning && !_finished)) {
+            await _cancelCompletionAlert();
+            return;
+          }
+
+          setState(() {
+            _completionAlertScheduled = scheduled;
+          });
+        } catch (_) {
+          if (mounted) {
+            showAppFeedback(
+              context,
+              'Timer started, but its completion alert could not be scheduled.',
+            );
+          }
+        }
+      } else if (!_stopwatchMode && _notifications.isSupported) {
+        showAppFeedback(
+          context,
+          'Timer started without a notification. '
+          'Allow notifications in Android app settings to enable alerts.',
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+        });
+      }
+    }
   }
 
-  void _pause() {
-    // Stop counting but keep the time so the user can resume or save it.
-    _watch.stop();
-    _ticker?.cancel();
-    setState(() {});
+  // --------------------------------------------------
+  // PAUSE AND CANCEL ALERTS
+  // --------------------------------------------------
+
+  Future<void> _cancelCompletionAlert() async {
+    try {
+      await _notifications.cancelStudyCompletion();
+    } catch (_) {
+      if (!mounted) return;
+
+      showAppFeedback(
+        context,
+        'Could not cancel the timer alert. '
+        'An earlier completion notification may still appear.',
+      );
+    }
   }
 
-  void _clear() {
+  Future<void> _pause() async {
+    if (_busy) return;
+
+    _watch.stop();
+    _ticker?.cancel();
+
+    setState(() {
+      _busy = true;
+      _completionAlertScheduled = false;
+    });
+
+    try {
+      await _cancelCompletionAlert();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+        });
+      }
+    }
+  }
+
+  // Clear elapsed time only after cancelling the previous countdown alert.
+  Future<void> _clear() async {
     _ticker?.cancel();
     _watch.stop();
+
+    await _cancelCompletionAlert();
+
+    if (!mounted) return;
+
     _watch.reset();
 
     setState(() {
       _finished = false;
+      _permissionAsked = false;
+      _completionAlertScheduled = false;
     });
   }
 
+  // --------------------------------------------------
+  // RESET AND SAVE
+  // --------------------------------------------------
+
   Future<void> _reset() async {
-    if (!_hasSession) return;
+    if (_busy || !_hasSession) return;
 
-    final bool? discard = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(_stopwatchMode ? 'Reset stopwatch?' : 'Reset timer?'),
-        content: const Text('Unsaved study time will be discarded.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Reset'),
-          ),
-        ],
-      ),
-    );
+    setState(() {
+      _busy = true;
+    });
 
-    if (!mounted || discard != true) return;
+    try {
+      final bool? discard = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(_stopwatchMode ? 'Reset stopwatch?' : 'Reset timer?'),
+          content: const Text('Unsaved study time will be discarded.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Reset'),
+            ),
+          ],
+        ),
+      );
 
-    _clear();
-    showAppFeedback(context, 'Timer reset');
+      if (!mounted || discard != true) return;
+
+      await _clear();
+
+      if (!mounted) return;
+      showAppFeedback(context, 'Session reset');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+        });
+      }
+    }
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_busy) return;
+
     final String? course = _course;
-    final int seconds = _elapsed;
+
+    // A delayed background refresh must not overcount countdown study time.
+    final int seconds = _stopwatchMode
+        ? _elapsed
+        : _elapsed.clamp(0, _minutes * 60).toInt();
+
     if (course == null || seconds < 1) return;
 
     final StudySession session = StudySession(
@@ -164,10 +388,29 @@ class _StudyScreenState extends State<StudyScreen> {
       completedAt: DateTime.now(),
     );
 
-    // Clear the timer so the same session can't be saved twice.
-    _clear();
-    widget.onSaveSession(session);
+    setState(() {
+      _busy = true;
+    });
+
+    try {
+      await _clear();
+
+      if (!mounted) return;
+
+      // Clearing before the callback prevents saving the same session twice.
+      widget.onSaveSession(session);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+        });
+      }
+    }
   }
+
+  // --------------------------------------------------
+  // DAILY GOAL
+  // --------------------------------------------------
 
   Future<void> _editGoal() async {
     final TextEditingController controller = TextEditingController(
@@ -189,9 +432,11 @@ class _StudyScreenState extends State<StudyScreen> {
             ),
             validator: (value) {
               final int? minutes = int.tryParse((value ?? '').trim());
+
               if (minutes == null || minutes < 1 || minutes > 1440) {
                 return 'Enter a whole number from 1 to 1440';
               }
+
               return null;
             },
           ),
@@ -205,8 +450,7 @@ class _StudyScreenState extends State<StudyScreen> {
             onPressed: () {
               if (!formKey.currentState!.validate()) return;
 
-              final int minutes = int.parse(controller.text.trim());
-              Navigator.pop(dialogContext, minutes);
+              Navigator.pop(dialogContext, int.parse(controller.text.trim()));
             },
             child: const Text('Save'),
           ),
@@ -214,7 +458,7 @@ class _StudyScreenState extends State<StudyScreen> {
       ),
     );
 
-    // Give the dialog time to close before releasing its text controller.
+    // Allow the dialog's closing animation to finish before disposal.
     await Future<void>.delayed(const Duration(milliseconds: 300));
     controller.dispose();
 
@@ -222,13 +466,9 @@ class _StudyScreenState extends State<StudyScreen> {
     widget.onGoalChanged(goal);
   }
 
-  @override
-  void dispose() {
-    // Stop the updates when Flutter removes this screen.
-    _ticker?.cancel();
-    _watch.stop();
-    super.dispose();
-  }
+  // --------------------------------------------------
+  // BUILD STUDY SCREEN
+  // --------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -259,14 +499,15 @@ class _StudyScreenState extends State<StudyScreen> {
               ),
           ],
 
-          // Keep the chosen course fixed until the session is saved or reset.
-          onChanged: _hasSession
+          // Keep the course fixed during a session.
+          // If it was removed or renamed, allow selecting a replacement.
+          onChanged: _busy || (_hasSession && _course != null)
               ? null
               : (value) {
-                setState(() {
-                  _course = value;
-                });
-              },
+                  setState(() {
+                    _course = value;
+                  });
+                },
         ),
         const SizedBox(height: 16),
         _buildModePicker(),
@@ -280,26 +521,33 @@ class _StudyScreenState extends State<StudyScreen> {
           ),
         ),
         Center(child: Text(_statusText)),
+        if (!_stopwatchMode && _completionAlertScheduled) ...[
+          const SizedBox(height: 8),
+          const Text(
+            'An Android completion alert is scheduled. '
+            'Delivery may be delayed by Android.',
+            textAlign: TextAlign.center,
+          ),
+        ],
         const SizedBox(height: 16),
         _buildTimerButtons(),
         const SizedBox(height: 12),
         const Text(
           'Save records elapsed time, including partial sessions. '
-              'Switching tabs keeps the timer running. '
-              'Sessions and goals reset when the app restarts.',
+          'Switching tabs keeps the timer running. '
+          'Saved sessions and goals remain after restarting. '
+          'Unsaved timer progress is not restored after closing the app. '
+          'Starting a countdown may ask for notification permission.',
         ),
         const SizedBox(height: 24),
-        Text(
-          'Session history',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        Text('Session history', style: Theme.of(context).textTheme.titleLarge),
         if (widget.sessions.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Text('No saved sessions yet.'),
           ),
 
-        // The most recently saved session appears first.
+        // Show the newest saved session first.
         for (final StudySession session in widget.sessions.reversed)
           _buildSessionCard(session),
       ],
@@ -321,14 +569,14 @@ class _StudyScreenState extends State<StudyScreen> {
         ),
       ],
       selected: {_stopwatchMode},
-      onSelectionChanged: _hasSession
+      onSelectionChanged: _busy || _hasSession
           ? null
           : (selection) {
-        setState(() {
-          _stopwatchMode = selection.first;
-          _finished = false;
-        });
-      },
+              setState(() {
+                _stopwatchMode = selection.first;
+                _finished = false;
+              });
+            },
     );
   }
 
@@ -343,19 +591,21 @@ class _StudyScreenState extends State<StudyScreen> {
             child: Text('$minutes minutes'),
           ),
       ],
-      onChanged: _hasSession
+      onChanged: _busy || _hasSession
           ? null
           : (value) {
-        setState(() {
-          _minutes = value ?? 25;
-        });
-      },
+              setState(() {
+                _minutes = value ?? 25;
+              });
+            },
     );
   }
 
   Widget _buildTimerButtons() {
     final bool isRunning = _watch.isRunning;
-    final String startLabel = isRunning ? 'Pause' : (_hasSession ? 'Resume' : 'Start');
+    final String startLabel = isRunning
+        ? 'Pause'
+        : (_hasSession ? 'Resume' : 'Start');
 
     return Wrap(
       alignment: WrapAlignment.center,
@@ -363,16 +613,16 @@ class _StudyScreenState extends State<StudyScreen> {
       runSpacing: 8,
       children: [
         FilledButton.icon(
-          onPressed: _finished ? null : (isRunning ? _pause : _start),
+          onPressed: _busy || _finished ? null : (isRunning ? _pause : _start),
           icon: Icon(isRunning ? Icons.pause : Icons.play_arrow),
           label: Text(startLabel),
         ),
         OutlinedButton(
-          onPressed: _elapsed > 0 ? _save : null,
+          onPressed: !_busy && _elapsed > 0 && _course != null ? _save : null,
           child: const Text('Save session'),
         ),
         TextButton(
-          onPressed: _hasSession ? _reset : null,
+          onPressed: !_busy && _hasSession ? _reset : null,
           child: const Text('Reset'),
         ),
       ],
@@ -389,7 +639,8 @@ class _StudyScreenState extends State<StudyScreen> {
         leading: const Icon(Icons.history),
         title: Text(session.course),
         subtitle: Text(
-          '${date.day}/${date.month}/${date.year} • $minutes min $seconds sec',
+          '${date.day}/${date.month}/${date.year} '
+          '• $minutes min $seconds sec',
         ),
       ),
     );

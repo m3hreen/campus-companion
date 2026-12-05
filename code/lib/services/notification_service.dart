@@ -37,7 +37,9 @@ class NotificationService {
   }
 
   static final NotificationService instance = NotificationService._();
-
+  // Assignment notification IDs are non-negative.
+  // Reserve a separate ID for the single active study countdown.
+  static const int _studyTimerId = -1;
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
@@ -210,14 +212,87 @@ class NotificationService {
     }
   }
 
-  // Used when the user turns assignment reminders off.
+  // Cancel assignment reminders without cancelling the study countdown.
   Future<void> cancelAll() async {
     if (!isSupported) return;
 
     await initialize();
-    await _plugin.cancelAll();
+
+    final Set<int> assignmentNotificationIds = {};
+
+    // Find scheduled assignment reminders by their numeric assignment payload.
+    final pending = await _plugin.pendingNotificationRequests();
+
+    for (final notification in pending) {
+      if (int.tryParse(notification.payload ?? '') != null) {
+        assignmentNotificationIds.add(notification.id);
+      }
+    }
+
+    // Also remove assignment notifications already visible in the shade.
+    final active = await _plugin.getActiveNotifications();
+
+    for (final notification in active) {
+      final int? id = notification.id;
+
+      if (id != null && int.tryParse(notification.payload ?? '') != null) {
+        assignmentNotificationIds.add(id);
+      }
+    }
+
+    for (final int id in assignmentNotificationIds) {
+      await _plugin.cancel(id: id);
+    }
+  }
+  // --------------------------------------------------
+  // STUDY COUNTDOWN NOTIFICATIONS
+  // --------------------------------------------------
+
+  Future<bool> scheduleStudyCompletion({
+    required String course,
+    required DateTime finishAt,
+  }) async {
+    if (!isSupported) return false;
+
+    await initialize();
+
+    // Replace any reminder from a previous countdown.
+    await _plugin.cancel(id: _studyTimerId);
+
+    if (!finishAt.isAfter(DateTime.now())) return false;
+    if (!await notificationsAllowed()) return false;
+
+    await _plugin.zonedSchedule(
+      id: _studyTimerId,
+      title: 'Study timer complete!',
+      body: '$course — open Campus Companion to save your study session.',
+      scheduledDate: tz.TZDateTime.from(finishAt, tz.UTC),
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'study_timer',
+          'Study timer',
+          channelDescription: 'Completion alerts for study countdowns',
+          importance: Importance.max,
+          priority: Priority.high,
+        ),
+      ),
+      payload: 'study_timer',
+
+      // Android manages delivery even while the app is backgrounded.
+      // Inexact alarms may arrive after the requested finish time.
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+
+    return true;
   }
 
+  // Pause, reset and saving a partial session cancel its countdown alert.
+  Future<void> cancelStudyCompletion() async {
+    if (!isSupported) return;
+
+    await initialize();
+    await _plugin.cancel(id: _studyTimerId);
+  }
   // --------------------------------------------------
   // HANDLE NOTIFICATION TAPS
   // --------------------------------------------------
