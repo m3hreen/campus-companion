@@ -1,91 +1,216 @@
-# Campus Companion - Part 2 working build
+<div align="center">
 
-## Run and check
+# 🎓 Campus Companion
+
+**Plan your coursework. Track your study time. Explore your campus.**
+
+A Flutter app that brings academic planning, study tracking and campus information together.
+
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat-square&logo=dart&logoColor=white)
+![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white)
+
+**CSCI 3101U · Ontario Tech University**  
+Final submission · December 6, 2026
+
+[Features](#features) · [Getting started](#getting-started) · [Notifications](#notifications) · [Testing](#testing) · [Team](#team)
+
+</div>
+
+---
+
+## Overview
+
+Campus Companion helps students manage assignments, build study habits and find campus information in one place. Academic data and preferences are saved locally, while weather and interactive maps provide live information.
+
+The Flutter project is located in **`code/`**.
+
+## Features
+
+| Feature | What you can do |
+| --- | --- |
+| 🏠 **Dashboard** | View your daily study goal, assignment progress and quick actions. |
+| 📚 **Academics** | Add, edit, delete and complete assignments with deadlines, priorities and descriptions. Manage courses with rename, delete and Undo actions. |
+| 🗓️ **Deadline calendar** | Find deadlines using calendar markers, select a date and filter assignments by course or completion status. Switch between list, grid and calendar views. |
+| ⏱️ **Study tracking** | Use countdown or stopwatch mode, pause or reset sessions, save study time and adjust your daily goal. |
+| 📊 **Insights** | Review assignment completion, overdue work, study totals, course breakdowns and activity trends. |
+| 📍 **Campus directory & map** | Search campus locations, filter categories, save favourites and explore an interactive OpenStreetMap map. |
+| 🌤️ **Local weather** | Request weather for your device’s location, including temperature, conditions, feels-like temperature and wind speed. |
+| 🔔 **Notifications** | Receive advance assignment reminders and countdown completion alerts on Android. |
+| 🌙 **Preferences & storage** | Switch between light and dark themes and retain academic data, goals, reminder preferences and favourites after restarting. |
+
+## Getting started
+
+### Requirements
+
+- Flutter with a Dart SDK compatible with `^3.13.3`
+- Android Studio and the Android SDK
+- An Android emulator or connected device with USB debugging enabled
+- Internet access for weather, reverse geocoding and map tiles
+
+### Run the app
 
 From the repository root:
 
 ```bash
 cd code
-flutter pub add url_launcher
-flutter pub add shared_preferences
-flutter pub add fl_chart
 flutter pub get
-flutter run
+flutter devices
+flutter run -d <android-device-id>
 ```
 
-Choose an Android emulator or Android phone for grading and the demo. Chrome is useful during development.
+Replace `<android-device-id>` with an Android device ID shown by `flutter devices`.
 
-- No login or API keys are required by this build.
-- **Dart constraint:** `^3.13.3`
-- Added `url_launcher` and `shared_preferences` dependencies.
+> No account, test login or API key is required. Install dependencies using the committed `pubspec.yaml` and `pubspec.lock`; there is no need to add packages individually.
 
----
+### Load weather
 
-## This update
+1. Open **Home**.
+2. Tap **Use My Location**.
+3. Allow location access.
+4. Use **Refresh Weather** to request updated conditions.
 
-- Welcome screen with Begin leading to the existing home dashboard.
-- Shared feedback helper queues snackbars; timer completion no longer dismisses deletion Undo.
-- Completing or uncompleting an assignment offers Undo. Revision checks prevent an older queued Undo reversing a newer completion change.
-- Countdown and Stopwatch modes with pause/resume, reset confirmation and saved elapsed study time. Save or reset before changing mode/course.
-- Seven-day vertical bar chart with minutes scale, exact-value tooltips and screen-reader labels.
-- Consistent rounded inputs, buttons and cards, retaining the teal palette and dark mode.
-- Replaced the obsolete counter test with welcome, feedback conflict and timer-mode regression tests.
-- Integrated `url_launcher` to allow users to open Google Maps.
-- Integrated `shared_preferences` to save app state, allowing favourites to remain saved even after closing and reopening the app.
----
+If place-name lookup fails, the card uses coordinates as its location label.
 
-## Organization
+For an emulator, set a location through **Extended Controls → Location**. Example campus coordinates:
 
-- `lib/app.dart` owns theme and welcome state.
-- `screens/main_screen.dart` owns shared courses, assignments, saved sessions and goals.
-- Other screens receive data and callbacks.
-- `models` contains simple data classes.
-- `dialogs` contains validated input.
-- `widgets` contains reusable visual components.
-- `utils/app_feedback.dart` centralizes queued snackbars.
-- `url_launcher` enables opening external applications and links, including Google Maps.
-- `shared_preferences` provides local data persistence for saved preferences and favourites.
+| Latitude | Longitude |
+| --- | --- |
+| `43.9455` | `-78.8966` |
 
-Existing Home, Academics, Study, Insights, drawer and settings features are retained.
+## Notifications
 
----
+### Assignment reminders
 
+Enable **Assignment reminders** in Settings and allow Android notifications.
 
+| Reminder | Time before the deadline |
+| --- | --- |
+| 1 | 24 hours |
+| 2 | 12 hours |
+| 3 | 5 hours |
+| 4 | 1 hour |
+| 5 | 30 minutes |
+| 6 | 10 minutes |
 
-## Manual regression checks
+- Reminder times that have already passed are skipped.
+- Completing or deleting an assignment cancels its reminders.
+- Editing an assignment rebuilds its reminder schedule.
+- The bell offers an immediate assignment reminder.
+- Tapping an assignment notification opens its details, including when launching a closed app.
+- There is no additional alert exactly at the deadline.
 
-1. Begin opens Home; drawer and bottom navigation agree; theme switches stay synchronized.
-2. Submit empty course and assignment forms.
-   - Add a course and assignment; edit and cancel editing; check date/time pickers.
-3. Complete an assignment on Home, press Undo, and verify it reappears.
-   - Repeat in Academics.
-   - Completed tasks remain accessible with Show completed assignments.
-4. Start a one-minute countdown.
-   - Shortly before completion, delete an assignment in Academics.
-   - When the timer ends, verify Undo stays visible and restores it.
-   - The timer message queues behind existing feedback.
-5. Switch to Stopwatch, choose a course, start, pause, resume and save.
-   - Verify session seconds, Home goal and Insights.
-   - Attempt to save twice; no duplicate should be added.
-6. Cancel a timer reset; then confirm reset.
-   - Switch back to Countdown after saving/resetting.
-7. Check the seven-day chart with no sessions and with short saved sessions, in light/dark mode and on a narrow Android emulator.
+### Study completion alerts
 
----
+Starting a countdown with notification permission schedules a completion alert.
 
-## Known limitations and remaining work
+Pausing, resetting or saving cancels the alert; resuming schedules it again. The alert opens the app but does not automatically select the Study tab.
 
-- Data, goals and settings remain in memory and reset on restart.
-- No device notifications, cloud/local persistence, weather HTTP integration or login.
-- Timer completion is in-app feedback; suspended apps may show it only on resuming.
-- Course rename/delete is not implemented.
-- Sessions are attributed to their completion date.
-- Snackbars are queued and can appear later if several actions occur quickly.
+Assignment reminders and study alerts have separate cancellation behavior.
 
----
+> Android uses inexact alarms, so notification delivery may be delayed.
 
+### Quick notification checks
 
+**Study alert:** Start a one-minute countdown and leave the app in the background.
+
+**Assignment reminder:** Create an incomplete assignment due approximately 12 minutes ahead. Wait for its 10-minute-before reminder without pressing the bell.
+
+## Testing
+
+Run these commands from `code/`:
+
+```bash
+flutter analyze
+flutter test
+flutter build apk --debug
+```
+
+The generated APK is located at:
+
+```text
+code/build/app/outputs/flutter-apk/app-debug.apk
+```
+
+### Recorded verification
+
+All four team members tested the app together.
+
+| Check | Result |
+| --- | --- |
+| Static analysis | No issues found after the final cleanup. |
+| Widget tests | Both tests passed after the final cleanup. |
+| Android debug build | APK built successfully before the final cleanup. |
+| Assignment notifications | Immediate and advance reminders checked, including navigation from a closed app. |
+| Study timer | Countdown completion notification checked on Android. |
+| Calendar | Deadline markers, date selection and filters checked. |
+| Persistence | Saved academic data and theme checked after restarting. |
+| Maps, weather, grids and charts | Latest changes received a shared manual smoke check. |
+
+The widget tests cover opening the dashboard and preserving an Undo action during timer feedback. Android notification delivery and other platform behavior require manual device testing.
+
+## Project structure
+
+Paths below are relative to `code/`.
+
+| Path | Purpose |
+| --- | --- |
+| `lib/app.dart` | App theme, welcome flow and notification launch routing. |
+| `lib/screens/main_screen.dart` | Shared academic state, ordered saves and reminder synchronization. |
+| `lib/screens/` | Home, Academics, Study, Insights, Settings, directory and map screens. |
+| `lib/dialogs/` | Validated course and assignment forms with date/time pickers. |
+| `lib/models/` | Assignment, study session and campus location models. |
+| `lib/services/` | Notifications, geolocation and weather HTTP requests. |
+| `lib/widgets/` | Calendar, weather, cards and charts. |
+| `test/widget_test.dart` | Widget tests with platform mocks. |
+
+## Dependencies & services
+
+| Purpose | Packages or service |
+| --- | --- |
+| App framework | Flutter and Dart |
+| Local storage | `shared_preferences` |
+| Notifications | `flutter_local_notifications`, `timezone` |
+| Calendar | `table_calendar` |
+| Charts | `fl_chart` |
+| Maps | `flutter_map`, `latlong2`, OpenStreetMap |
+| Location | `geolocator`, `geocoding` |
+| Networking & links | `http`, `url_launcher` |
+| Weather | Open-Meteo |
+
+See [`pubspec.yaml`](code/pubspec.yaml) and [`pubspec.lock`](code/pubspec.lock) for dependency constraints and resolved versions.
+
+- [Open-Meteo weather service](https://open-meteo.com/)
+- [OpenStreetMap contributors and attribution](https://www.openstreetmap.org/copyright)
+
+## Known limitations
+
+- Data is stored on one device. There is no account or cloud synchronization.
+- Uninstalling the app or clearing its data removes saved information.
+- Unsaved study sessions do not survive process termination.
+- Historical study sessions retain their recorded course names after course changes.
+- Notifications are implemented for Android and depend on permissions and Android scheduling behavior.
+- Weather and map tiles require internet access. Location-based weather also requires location permission.
+- All six reminder lead times and every permission or offline scenario have not been exhaustively tested.
+- Notes scanning and multilingual support are not included in this version.
+
+## Team
+
+| Member | Student ID |
+| --- | --- |
+| Malasa Khan | 100926569 |
+| Mehreen Morshed | 100915416 |
+| Muskan Morshed | 100911166 |
+| Shimza Warraich | 100920100 |
 
 ## AI acknowledgement
 
-We used ChatGPT to help organize and clean up our Flutter code, improve indentation, and add comments. It also helped us connect files and screens, set up navigation, and understand how data and user actions flow between pages. We used our class examples and lab exercises as references for the Flutter patterns in the app, including forms, dialogs, navigation, and screen layouts.
+ChatGPT assisted with Flutter organization, implementation and debugging, comments, persistence, notifications, calendar behavior, tests and documentation. Students integrated and tested the resulting work.
+
+Representative prompts, with spelling normalized:
+
+- “Give me the whole file.”
+- “On the calendar, should days with an assignment due show a red dot?”
+- “What is the best way to separate main.dart into different files for a Flutter app?”
+- “How do I implement persistent favourites?”
+- “Let's get started on the final report and README.”
