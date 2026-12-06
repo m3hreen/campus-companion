@@ -7,6 +7,7 @@ import '../models/scanned_note.dart';
 import '../utils/app_feedback.dart';
 import '../utils/note_files.dart';
 import 'notes_scanner_screen.dart';
+import '../dialogs/edit_note_dialog.dart';
 
 // Shows all scanned notes with search, course filters and list/grid views.
 class NotesScreen extends StatefulWidget {
@@ -16,6 +17,7 @@ class NotesScreen extends StatefulWidget {
     required this.notes,
     required this.onAddNote,
     required this.onDeleteNote,
+    required this.onUpdateNote,
   });
 
   final List<String> courses;
@@ -24,6 +26,7 @@ class NotesScreen extends StatefulWidget {
   // MainScreen owns the notes and their storage.
   final ValueChanged<ScannedNote> onAddNote;
   final ValueChanged<ScannedNote> onDeleteNote;
+  final ValueChanged<ScannedNote> onUpdateNote;
 
   @override
   State<NotesScreen> createState() => _NotesScreenState();
@@ -137,14 +140,12 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
-  Future<void> _deleteNote(ScannedNote note) async {
+ Future<void> _deleteNote(ScannedNote note) async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete note?'),
-        content: Text(
-          'Delete "${note.title}"? The PDF will be removed from this device.',
-        ),
+        content: Text('Delete "${note.title}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -160,18 +161,58 @@ class _NotesScreenState extends State<NotesScreen> {
 
     if (!mounted || confirmed != true) return;
 
-    // Remove the note from the shared list first.
+    // Remove only the note's details. Its PDF and thumbnail stay on the
+    // device so Undo can bring the note back. Files that are still unused
+    // are cleaned up the next time the app starts.
     widget.onDeleteNote(note);
     setState(() {});
 
-    showAppFeedback(context, 'Note deleted');
+    showAppFeedback(
+      context,
+      'Note deleted',
 
-    // Then remove its files. A failure here should not bring the note back.
-    try {
-      await deleteNoteFiles(note);
-    } catch (_) {
-      debugPrint('Could not delete the files for ${note.title}');
-    }
+      // Runs only if the user taps Undo.
+      onUndo: () {
+        // Don't restore it twice.
+        if (widget.notes.contains(note)) return;
+
+        widget.onAddNote(note);
+
+        // Rebuild this screen, but only if it is still open.
+        if (mounted) {
+          setState(() {});
+        }
+      },
+    );
+  }
+
+  // Renames a note. Notes are final, so a copy with the new title is sent.
+  Future<void> _renameNote(ScannedNote note) async {
+    final String? newTitle = await showDialog<String>(
+      context: context,
+      builder: (_) => EditNoteDialog(title: note.title),
+    );
+
+    // Stop if the screen is gone, the user cancelled, or nothing changed.
+    if (!mounted || newTitle == null || newTitle == note.title) return;
+
+    widget.onUpdateNote(
+      ScannedNote(
+        id: note.id,
+        title: newTitle,
+        course: note.course,
+        createdAt: note.createdAt,
+        pdfFileName: note.pdfFileName,
+        thumbFileName: note.thumbFileName,
+        pageCount: note.pageCount,
+        text: note.text,
+      ),
+    );
+
+    // MainScreen changed the shared list, so rebuild this screen too.
+    setState(() {});
+
+    showAppFeedback(context, 'Note renamed');
   }
 
   // --------------------------------------------------
@@ -191,6 +232,25 @@ class _NotesScreenState extends State<NotesScreen> {
       errorBuilder: (context, error, stackTrace) {
         return const Center(child: Icon(Icons.picture_as_pdf_outlined));
       },
+    );
+  }
+
+  // The Rename and Delete buttons, used by both the list and the grid.
+  Widget _buildNoteActions(ScannedNote note) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: 'Rename note',
+          onPressed: () => _renameNote(note),
+          icon: const Icon(Icons.edit_outlined),
+        ),
+        IconButton(
+          tooltip: 'Delete note',
+          onPressed: () => _deleteNote(note),
+          icon: const Icon(Icons.delete_outline),
+        ),
+      ],
     );
   }
 
@@ -226,11 +286,7 @@ class _NotesScreenState extends State<NotesScreen> {
             ],
           ),
           isThreeLine: true,
-          trailing: IconButton(
-            tooltip: 'Delete note',
-            onPressed: () => _deleteNote(note),
-            icon: const Icon(Icons.delete_outline),
-          ),
+          trailing: _buildNoteActions(note),
           onTap: () => _openNote(note),
         ),
       );
@@ -264,25 +320,20 @@ class _NotesScreenState extends State<NotesScreen> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 10),
-                    child: Text(
-                      pagesText,
-                      style: textTheme.bodySmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Delete note',
-                  onPressed: () => _deleteNote(note),
-                  icon: const Icon(Icons.delete_outline),
-                ),
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Text(
+                pagesText,
+                style: textTheme.bodySmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+
+            // Rename and delete buttons, aligned to the right.
+            Align(
+              alignment: Alignment.centerRight,
+              child: _buildNoteActions(note),
             ),
           ],
         ),
@@ -329,7 +380,7 @@ class _NotesScreenState extends State<NotesScreen> {
         mainAxisSpacing: 8,
 
         // Width divided by height. Lower = taller tiles.
-        childAspectRatio: 0.8,
+        childAspectRatio: 0.7,
         children: [
           for (final ScannedNote note in visible)
             _buildNoteTile(note, grid: true),

@@ -184,6 +184,19 @@ class _NotesScannerScreenState extends State<NotesScannerScreen> {
     });
   }
 
+  // Moves a page one place earlier (delta -1) or later (delta 1).
+  void _movePage(int index, int delta) {
+    final int target = index + delta;
+
+    // Stop if the page is already first or last.
+    if (target < 0 || target >= _pages.length) return;
+
+    setState(() {
+      final File page = _pages.removeAt(index);
+      _pages.insert(target, page);
+    });
+  }
+
   // --------------------------------------------------
   // CREATE THE PDF AND THE NOTE
   // --------------------------------------------------
@@ -390,15 +403,31 @@ class _NotesScannerScreenState extends State<NotesScannerScreen> {
               cacheWidth: 300,
             ),
           ),
+          Text('Page ${index + 1}'),
+
+          // Move earlier, move later and remove. Compact so all three fit.
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: Text('Page ${index + 1}'),
+              IconButton(
+                tooltip: 'Move earlier',
+                visualDensity: VisualDensity.compact,
+                onPressed: _saving || index == 0
+                    ? null
+                    : () => _movePage(index, -1),
+                icon: const Icon(Icons.arrow_back),
+              ),
+              IconButton(
+                tooltip: 'Move later',
+                visualDensity: VisualDensity.compact,
+                onPressed: _saving || index == _pages.length - 1
+                    ? null
+                    : () => _movePage(index, 1),
+                icon: const Icon(Icons.arrow_forward),
               ),
               IconButton(
                 tooltip: 'Remove page',
+                visualDensity: VisualDensity.compact,
                 onPressed: _saving ? null : () => _removePage(index),
                 icon: const Icon(Icons.delete_outline),
               ),
@@ -424,12 +453,12 @@ class _NotesScannerScreenState extends State<NotesScannerScreen> {
 
         // A grid of the captured pages, three per row.
         GridView.count(
-          crossAxisCount: 3,
+          crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           crossAxisSpacing: 8,
           mainAxisSpacing: 8,
-          childAspectRatio: 0.7,
+          childAspectRatio: 0.62,
           children: [
             for (int i = 0; i < _pages.length; i++) _buildPageTile(i),
           ],

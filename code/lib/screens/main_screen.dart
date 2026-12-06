@@ -19,6 +19,7 @@ import 'study_screen.dart';
 import '../dialogs/edit_course_dialog.dart';
 import '../models/scanned_note.dart';
 import 'notes_screen.dart';
+import '../utils/note_files.dart';
 
 // Owns shared data, storage, navigation and assignment reminder callbacks.
 class MainScreen extends StatefulWidget {
@@ -219,6 +220,10 @@ class _MainScreenState extends State<MainScreen> {
 
       return;
     }
+
+    // Delete the files of notes that were deleted earlier and not restored.
+    // This is why Undo can still bring a deleted note back during a session.
+    removeUnusedNoteFiles(List<ScannedNote>.of(_notes));
 
     // Save newly generated IDs for older assignments before scheduling them.
     // On a fresh installation, this also saves the sample data.
@@ -795,6 +800,7 @@ class _MainScreenState extends State<MainScreen> {
           notes: _notes,
           onAddNote: _addNote,
           onDeleteNote: _deleteNote,
+          onUpdateNote: _updateNote,
         ),
       ),
     );
@@ -803,6 +809,17 @@ class _MainScreenState extends State<MainScreen> {
   void _addNote(ScannedNote note) {
     _updateAcademics(() {
       _notes.add(note);
+    });
+  }
+
+  // Replaces a note with an updated copy (for example after renaming it).
+  void _updateNote(ScannedNote updated) {
+    // Find the note by its id, since the updated copy is a new object.
+    final int index = _notes.indexWhere((note) => note.id == updated.id);
+    if (index < 0) return;
+
+    _updateAcademics(() {
+      _notes[index] = updated;
     });
   }
 
