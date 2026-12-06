@@ -35,6 +35,7 @@ The Flutter project is located in **`code/`**.
 | ⏱️ **Study tracking** | Use countdown or stopwatch mode, pause or reset sessions, save study time and adjust your daily goal. |
 | 📊 **Insights** | Review assignment completion, overdue work, study totals, course breakdowns and activity trends. |
 | 📍 **Campus directory & map** | Search campus locations, filter categories, save favourites and explore an interactive OpenStreetMap map. |
+| 📝 **Course notes scanner** | Capture one or more pages with the live camera, save them as a PDF linked to a course, and browse your notes. Search by title, course or scanned text, open and share the PDF, and delete notes. Optional text reading works best on printed notes. |
 | 🌤️ **Local weather** | Request weather for your device’s location, including temperature, conditions, feels-like temperature and wind speed. |
 | 🔔 **Notifications** | Receive advance assignment reminders and countdown completion alerts on Android. |
 | 🌙 **Preferences & storage** | Switch between light and dark themes and retain academic data, goals, reminder preferences and favourites after restarting. |
@@ -47,6 +48,7 @@ The Flutter project is located in **`code/`**.
 - Android Studio and the Android SDK
 - An Android emulator or connected device with USB debugging enabled
 - Internet access for weather, reverse geocoding and map tiles
+- A camera for the notes scanner: a real Android device, or an emulator with its camera set to a webcam (see [Notes scanning](#notes-scanning))
 
 ### Run the app
 
@@ -116,6 +118,33 @@ Assignment reminders and study alerts have separate cancellation behavior.
 
 **Assignment reminder:** Create an incomplete assignment due approximately 12 minutes ahead. Wait for its 10-minute-before reminder without pressing the bell.
 
+## Notes scanning
+
+Open **Academics → Notes** to see your scanned notes, then tap **Scan** to add one.
+
+### Use it
+
+1. Tap **Scan**. A live camera preview opens.
+2. Tap **Capture** for each page, or use the gallery button to add an existing photo.
+3. Tap **Done** to review the pages. Move pages earlier or later, remove any you do not want, or choose **Add more pages**.
+4. Enter a title and choose a course.
+5. Optionally turn on **Also read the text** so the note can be searched. This works best on printed text.
+6. Tap **Save note**. The pages are saved as one PDF linked to the course.
+
+In the notes library you can search, filter by course, switch between list and grid views, open a note to view, share or print the PDF, and delete notes. Renaming a course also updates its notes.
+
+### Camera setup
+
+The scanner needs a camera, so test it on a real Android device or an emulator that uses your computer's webcam.
+
+**Emulator with a webcam:**
+
+1. In Android Studio, open **Device Manager** and edit your emulator.
+2. Choose **Show Advanced Settings**.
+3. Set **Camera Front** (and Back, if needed) to **Webcam0**.
+4. Save, then use **Cold Boot Now** from the emulator's menu.
+5. If the preview is black, allow camera access for Android Studio or the emulator in your operating system's privacy settings.
+
 ## Testing
 
 Run these commands from `code/`:
@@ -157,9 +186,9 @@ Paths below are relative to `code/`.
 | --- | --- |
 | `lib/app.dart` | App theme, welcome flow and notification launch routing. |
 | `lib/screens/main_screen.dart` | Shared academic state, ordered saves and reminder synchronization. |
-| `lib/screens/` | Home, Academics, Study, Insights, Settings, directory and map screens. |
+| `lib/screens/` | Home, Academics, Study, Insights, Settings, directory, map, notes library and notes scanner screens. |
 | `lib/dialogs/` | Validated course and assignment forms with date/time pickers. |
-| `lib/models/` | Assignment, study session and campus location models. |
+| `lib/models/` | Assignment, study session, campus location and scanned note models. |
 | `lib/services/` | Notifications, geolocation and weather HTTP requests. |
 | `lib/widgets/` | Calendar, weather, cards and charts. |
 | `test/widget_test.dart` | Widget tests with platform mocks. |
@@ -177,6 +206,10 @@ Paths below are relative to `code/`.
 | Location | `geolocator`, `geocoding` |
 | Networking & links | `http`, `url_launcher` |
 | Weather | Open-Meteo |
+| Camera & photos | `camera`, `image_picker` |
+| Text recognition | `google_mlkit_text_recognition`|
+| PDF creation & viewing | `pdf`, `printing` |
+| File storage | `path_provider` |
 
 See [`pubspec.yaml`](code/pubspec.yaml) and [`pubspec.lock`](code/pubspec.lock) for dependency constraints and resolved versions.
 
@@ -192,7 +225,11 @@ See [`pubspec.yaml`](code/pubspec.yaml) and [`pubspec.lock`](code/pubspec.lock) 
 - Notifications are implemented for Android and depend on permissions and Android scheduling behavior.
 - Weather and map tiles require internet access. Location-based weather also requires location permission.
 - All six reminder lead times and every permission or offline scenario have not been exhaustively tested.
-- Notes scanning and multilingual support are not included in this version.
+- Multilingual support is not included in this version.
+- The notes scanner is set up for Android only. It has not been configured or tested on iOS.
+- Scanned PDFs are stored in the app's private storage on one device. They are removed if the app is uninstalled or its data is cleared. Use the share option in the PDF viewer to keep a copy elsewhere.
+- Deleting a course does not delete its scanned notes. They remain under **All courses**.
+- Notes pages cannot be reordered after saving.
 
 ## Team
 
