@@ -13,6 +13,7 @@ class AcademicsScreen extends StatefulWidget {
     required this.onAddAssignment,
     required this.onEditCourse,
     required this.onDeleteCourse,
+    required this.onOpenNotes,
     required this.onEdit,
     required this.onDelete,
     required this.onToggle,
@@ -26,6 +27,7 @@ class AcademicsScreen extends StatefulWidget {
   final VoidCallback onAddAssignment;
   final ValueChanged<String> onEditCourse;
   final ValueChanged<String> onDeleteCourse;
+  final VoidCallback onOpenNotes;
   final ValueChanged<Assignment> onEdit;
   final ValueChanged<Assignment> onDelete;
   final ValueChanged<Assignment> onToggle;
@@ -312,6 +314,14 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
               onPressed: widget.onAddAssignment,
               icon: const Icon(Icons.add_task),
               label: const Text('Add Assignment'),
+            ),
+
+            // Opens the notes scanner on a new page.
+            // Opens the notes library, where notes can be scanned and viewed.
+            OutlinedButton.icon(
+              onPressed: widget.onOpenNotes,
+              icon: const Icon(Icons.description_outlined),
+              label: const Text('Notes'),
             ),
           ],
         ),
