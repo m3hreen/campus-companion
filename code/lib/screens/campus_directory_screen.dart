@@ -176,6 +176,135 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
       icon: Icons.local_library,
       point: LatLng(43.94563, -78.89634),
     ),
+    // ADDITIONAL FOOD LOCATIONS
+
+    CampusLocation(
+      name: 'Subway',
+      description: 'Sandwiches, wraps, salads and other quick meals.',
+      address: 'Science Building, First Floor, Oshawa, ON',
+      category: 'Food',
+      icon: Icons.fastfood,
+      point: LatLng(43.9445, -78.8964),
+    ),
+
+    CampusLocation(
+      name: 'Al Dente',
+      description: 'Italian-inspired pasta bowls and lunch options.',
+      address: 'Science Building, First Floor, Oshawa, ON',
+      category: 'Food',
+      icon: Icons.restaurant,
+      point: LatLng(43.9445, -78.8964),
+    ),
+
+    CampusLocation(
+      name: 'Aisle 24',
+      description: 'A 24-hour convenience store offering snacks, meals and everyday essentials.',
+      address: 'Adjacent to North Oshawa Campus Library, Oshawa, ON',
+      category: 'Food',
+      icon: Icons.shopping_basket,
+      point: LatLng(43.9458, -78.8974),
+    ),
+    // ADDITIONAL CAMPUS BUILDINGS
+
+    CampusLocation(
+      name: 'Software and Informatics Research Centre (SIR)',
+      description: 'Classrooms, computing laboratories, research spaces and the Office of the Registrar.',
+      address: '40 Conlin Road, Oshawa, ON',
+      category: 'Buildings',
+      icon: Icons.computer,
+      point: LatLng(43.94784, -78.89911),
+    ),
+
+    CampusLocation(
+      name: 'Automotive Centre of Excellence (ACE)',
+      description: 'Automotive research, innovation and advanced testing facilities.',
+      address: '60 Founders Drive, Oshawa, ON',
+      category: 'Buildings',
+      icon: Icons.directions_car,
+      point: LatLng(43.94556, -78.89910),
+    ),
+
+    CampusLocation(
+      name: 'OPG Engineering Building (ENG)',
+      description: 'Engineering classrooms, laboratories and academic offices.',
+      address: '60 Founders Drive, Oshawa, ON',
+      category: 'Buildings',
+      icon: Icons.engineering,
+      point: LatLng(43.94583, -78.89827),
+    ),
+
+    CampusLocation(
+      name: 'Clean Energy Research Laboratory (CER)',
+      description: 'Research laboratories focused on clean energy technologies.',
+      address: '90 Founders Drive, Oshawa, ON',
+      category: 'Buildings',
+      icon: Icons.science,
+      point: LatLng(43.94658, -78.90029),
+    ),
+
+    CampusLocation(
+      name: 'Campus Recreation and Wellness Centre (CRWC)',
+      description: 'Fitness centre, gymnasiums, indoor track and recreational facilities.',
+      address: '21 Avenue of Champions, Oshawa, ON',
+      category: 'Buildings',
+      icon: Icons.fitness_center,
+      point: LatLng(43.94406, -78.89864),
+    ),
+
+    CampusLocation(
+      name: 'Campus Ice Centre (CIC)',
+      description: 'Ice rinks for hockey, skating and recreational activities.',
+      address: 'Campus Ice Centre, North Oshawa Campus, Oshawa, ON',
+      category: 'Buildings',
+      icon: Icons.sports_hockey,
+      point: LatLng(43.9507, -78.8983),
+    ),
+    // ADDITIONAL STUDENT SERVICES
+
+    CampusLocation(
+      name: 'Office of the Registrar',
+      description: 'Support with course registration, academic records and enrolment.',
+      address: 'Software and Informatics Research Centre, 40 Conlin Road, Oshawa, ON',
+      category: 'Services',
+      icon: Icons.assignment,
+      point: LatLng(43.94784, -78.89911),
+    ),
+
+    CampusLocation(
+      name: 'Campus Store',
+      description: 'University merchandise, school supplies and course materials.',
+      address: 'Energy Research Centre, 30 Founders Drive, Oshawa, ON',
+      category: 'Services',
+      icon: Icons.shopping_bag,
+      point: LatLng(43.94563, -78.89634),
+    ),
+
+    CampusLocation(
+      name: 'Brilliant Catalyst',
+      description: 'Entrepreneurship, innovation, mentorship and startup support for students.',
+      address: 'Energy Research Centre, 30 Founders Drive, Oshawa, ON',
+      category: 'Services',
+      icon: Icons.lightbulb,
+      point: LatLng(43.94563, -78.89634),
+    ),
+
+    CampusLocation(
+      name: 'Mukwa’s Den',
+      description: 'A welcoming space offering Indigenous student resources, cultural connections and support.',
+      address: 'Shawenjigewining Hall, 40 Founders Drive, Oshawa, ON',
+      category: 'Services',
+      icon: Icons.groups,
+      point: LatLng(43.9462, -78.8966),
+    ),
+
+    CampusLocation(
+      name: 'Campus Health and Wellness Centre',
+      description: 'Medical, counselling and wellness support for students.',
+      address: 'Campus Recreation and Wellness Centre, Room G1030, Oshawa, ON',
+      category: 'Services',
+      icon: Icons.local_hospital,
+      point: LatLng(43.94406, -78.89864),
+    ),
   ];
 
   // --------------------------------------------------
