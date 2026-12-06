@@ -1,0 +1,173 @@
+
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+
+class AssignmentPieChart extends StatelessWidget {
+  const AssignmentPieChart({
+    super.key,
+    required this.completed,
+    required this.remaining,
+  });
+
+  final int completed;
+  final int remaining;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+
+    final int total = completed + remaining;
+
+    if (total == 0) {
+      return const Card(
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: Center(
+            child: Text('No assignments yet. Add one in Academics.'),
+          ),
+        ),
+      );
+    }
+
+    final double percentage = completed / total * 100;
+
+    final List<PieChartSectionData> sections = [
+      PieChartSectionData(
+        value: completed.toDouble(),
+        color: colors.primary,
+        radius: 22,
+        showTitle: false,
+      ),
+      if (remaining > 0)
+        PieChartSectionData(
+          value: remaining.toDouble(),
+          color: colors.secondaryContainer,
+          radius: 22,
+          showTitle: false,
+        ),
+    ];
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Assignment progress',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 160,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        PieChart(
+                          PieChartData(
+                            sections: sections,
+                            centerSpaceRadius: 52,
+                            sectionsSpace: 3,
+                            startDegreeOffset: -90,
+                          ),
+                        ),
+
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${percentage.round()}%',
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: colors.primary,
+                              ),
+                            ),
+                            Text(
+                              'Completed',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 20),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildLegend(
+                        context,
+                        'Completed',
+                        completed,
+                        colors.primary,
+                      ),
+                      const SizedBox(height: 20),
+                      _buildLegend(
+                        context,
+                        'Remaining',
+                        remaining,
+                        colors.secondaryContainer,
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        '$total assignments total',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLegend(
+      BuildContext context,
+      String label,
+      int count,
+      Color color,
+      ) {
+    final ThemeData theme = Theme.of(context);
+
+    return Row(
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            label,
+            style: theme.textTheme.bodyMedium,
+          ),
+        ),
+        Text(
+          '$count',
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+}

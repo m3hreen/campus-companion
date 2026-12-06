@@ -8,6 +8,7 @@ From the repository root:
 cd code
 flutter pub add url_launcher
 flutter pub add shared_preferences
+flutter pub add fl_chart
 flutter pub get
 flutter run
 ```

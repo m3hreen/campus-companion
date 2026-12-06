@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/assignment.dart';
 import '../models/study_session.dart';
 import '../widgets/weekly_study_chart.dart';
+import '../widgets/charts/assignment_pie_chart.dart';
+import '../widgets/charts/study_trend_chart.dart';
 
 // Calculates progress from the assignments and study sessions passed in.
 class InsightsScreen extends StatelessWidget {
@@ -62,10 +64,18 @@ class InsightsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _buildSummaryCard(totalSeconds, weekSeconds),
-        _buildHeading(context, 'Assignment completion'),
-        _buildAssignmentCard(context, completed, overdue),
+        AssignmentPieChart(
+          completed: completed,
+          remaining: assignments.length - completed,
+        ),
         _buildHeading(context, 'Study time by course'),
         _buildCourseCard(context, totalSeconds),
+
+        // study trends
+        _buildHeading(context, 'Study trends'),
+        StudyTrendChart(
+          sessions: sessions,
+        ),
         _buildHeading(context, 'Daily study activity'),
         const Text('Saved study minutes over the last 7 days.'),
         const SizedBox(height: 8),
