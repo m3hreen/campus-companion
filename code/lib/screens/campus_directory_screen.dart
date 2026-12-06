@@ -21,6 +21,8 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
 
   String _selectedCategory = 'All';
   bool _showFavoritesOnly = false;
+  // false = locations shown as a list, true = locations shown as a grid.
+  bool _gridView = false;
 
   // Location names identify favourites in the bundled directory.
   final Set<String> _favorites = {};
@@ -224,6 +226,134 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
   }
 
   // --------------------------------------------------
+  // OPEN LOCATION DETAILS
+  // --------------------------------------------------
+
+  // Opens the details page. Used by both the list rows and the grid tiles,
+  // so the navigation code only exists in one place.
+  void _openDetails(CampusLocation location) {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => CampusLocationDetails(
+          location: location,
+          isFavorite: _favorites.contains(location.name),
+          onFavoriteChanged: () {
+            _toggleFavorite(location.name);
+          },
+          onOpenMaps: () => _openMaps(location),
+        ),
+      ),
+    );
+  }
+
+  // --------------------------------------------------
+  // LOCATION TILE (USED BY BOTH LIST AND GRID)
+  // --------------------------------------------------
+
+  // Builds one location. grid = true gives the compact grid tile,
+  // grid = false gives the list row you already had.
+  Widget _buildLocationTile(CampusLocation location, {required bool grid}) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool isFavorite = _favorites.contains(location.name);
+
+    // The heart button is the same in the list and the grid.
+    final Widget heartButton = IconButton(
+      tooltip: isFavorite ? 'Remove favourite' : 'Save favourite',
+      icon: Icon(
+        isFavorite ? Icons.favorite : Icons.favorite_border,
+        color: isFavorite ? Colors.red : null,
+      ),
+      onPressed: () {
+        _toggleFavorite(location.name);
+      },
+    );
+
+    // LIST LAYOUT: this is your original row.
+    if (!grid) {
+      return Card(
+        child: ListTile(
+          leading: CircleAvatar(child: Icon(location.icon)),
+          title: Text(
+            location.name,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(location.category),
+              Text(location.address),
+            ],
+          ),
+          isThreeLine: true,
+          trailing: heartButton,
+          onTap: () => _openDetails(location),
+        ),
+      );
+    }
+
+    // GRID LAYOUT: icon and heart on top, name and category below.
+    return Card(
+      // The grid already spaces the tiles, so remove the card's own margin.
+      margin: EdgeInsets.zero,
+
+      // Clip so the tap ripple stays inside the rounded corners.
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _openDetails(location),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Top row: building icon on the left, heart on the right.
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  CircleAvatar(child: Icon(location.icon)),
+                  heartButton,
+                ],
+              ),
+
+              // Bottom: name, category and address, like the list row.
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    location.name,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+
+                  // Category, same as the list.
+                  Text(location.category, style: textTheme.bodyMedium),
+                  const SizedBox(height: 2),
+
+                  // Address in smaller, softer text. Limited to 3 lines
+                  // so long addresses don't overflow the tile.
+                  Text(
+                    location.address,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // --------------------------------------------------
   // BUILD DIRECTORY SCREEN
   // --------------------------------------------------
 
@@ -239,6 +369,39 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
 
     // Calculate once per build instead of filtering again for each row.
     final List<CampusLocation> visibleLocations = _filteredLocations;
+
+    // Choose what to show in the results area: a message, a grid or a list.
+    Widget results;
+
+    if (visibleLocations.isEmpty) {
+      results = const Center(child: Text('No locations found.'));
+    } else if (_gridView) {
+      // Grid: two tiles per row.
+      results = GridView.count(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        crossAxisCount: 2,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+
+        // Width divided by height of each tile. Lower = taller tiles.
+        childAspectRatio: 0.95,
+
+        // Build one grid tile for every location that passed the filters.
+        children: [
+          for (final CampusLocation location in visibleLocations)
+            _buildLocationTile(location, grid: true),
+        ],
+      );
+    } else {
+      // List: same as before, one row per location.
+      results = ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: visibleLocations.length,
+        itemBuilder: (context, index) {
+          return _buildLocationTile(visibleLocations[index], grid: false);
+        },
+      );
+    }
 
     return Column(
       children: [
@@ -302,80 +465,51 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
               const SizedBox(height: 8),
 
               // Combine this option with the selected category and search.
-              FilterChip(
-                label: const Text('Favorites only'),
-                avatar: const Icon(Icons.favorite),
-                selected: _showFavoritesOnly,
-                onSelected: (value) {
-                  setState(() {
-                    _showFavoritesOnly = value;
-                  });
-                },
+              // Favorites filter on the left, List/Grid toggle on the right.
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Combine this option with the selected category and search.
+                  FilterChip(
+                    label: const Text('Favorites only'),
+                    avatar: const Icon(Icons.favorite),
+                    selected: _showFavoritesOnly,
+                    onSelected: (value) {
+                      setState(() {
+                        _showFavoritesOnly = value;
+                      });
+                    },
+                  ),
+
+                  // Icon-only toggle so it fits on small screens.
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment<bool>(
+                        value: false,
+                        icon: Icon(Icons.view_list_outlined),
+                        tooltip: 'List view',
+                      ),
+                      ButtonSegment<bool>(
+                        value: true,
+                        icon: Icon(Icons.grid_view_outlined),
+                        tooltip: 'Grid view',
+                      ),
+                    ],
+                    selected: {_gridView},
+                    onSelectionChanged: (selection) {
+                      setState(() {
+                        _gridView = selection.first;
+                      });
+                    },
+                  ),
+                ],
               ),
             ],
           ),
         ),
 
         // Give the results list the remaining space on the screen.
-        Expanded(
-          child: visibleLocations.isEmpty
-              ? const Center(child: Text('No locations found.'))
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: visibleLocations.length,
-                  itemBuilder: (context, index) {
-                    final CampusLocation location = visibleLocations[index];
-                    final bool isFavorite = _favorites.contains(location.name);
-
-                    return Card(
-                      child: ListTile(
-                        leading: CircleAvatar(child: Icon(location.icon)),
-                        title: Text(
-                          location.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(location.category),
-                            Text(location.address),
-                          ],
-                        ),
-                        isThreeLine: true,
-                        trailing: IconButton(
-                          tooltip: isFavorite
-                              ? 'Remove favourite'
-                              : 'Save favourite',
-                          icon: Icon(
-                            isFavorite ? Icons.favorite : Icons.favorite_border,
-                            color: isFavorite ? Colors.red : null,
-                          ),
-                          onPressed: () {
-                            _toggleFavorite(location.name);
-                          },
-                        ),
-
-                        // Pass the selected location and parent callbacks.
-                        onTap: () {
-                          Navigator.push<void>(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) => CampusLocationDetails(
-                                location: location,
-                                isFavorite: isFavorite,
-                                onFavoriteChanged: () {
-                                  _toggleFavorite(location.name);
-                                },
-                                onOpenMaps: () => _openMaps(location),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
-        ),
+        Expanded(child: results),
         Padding(
           padding: const EdgeInsets.all(8),
           child: Text(

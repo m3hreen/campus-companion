@@ -43,7 +43,8 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
   String? _selectedCourse;
   bool _showCompleted = true;
   bool _calendarView = false;
-
+  // false = courses shown as a list, true = courses shown as a grid.
+  bool _courseGridView = false;
   @override
   void didUpdateWidget(covariant AcademicsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -135,6 +136,153 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
     );
   }
 
+
+  // --------------------------------------------------
+  // COURSE TILE (USED BY BOTH LIST AND GRID)
+  // --------------------------------------------------
+
+  // Builds one course tile. Pass null to build the "All courses" tile.
+  // grid = true gives the compact grid layout, false gives the list row.
+  Widget _buildCourseTile(String? course, {required bool grid}) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    // The tile is highlighted when it matches the current filter.
+    final bool selected = _selectedCourse == course;
+
+    // Courses are stored as "CODE - Name", so split them into two parts.
+    String code = 'All courses';
+    String name = 'Show every assignment';
+    int count = widget.assignments.length;
+
+    if (course != null) {
+      final int separator = course.indexOf(' - ');
+
+      if (separator >= 0) {
+        code = course.substring(0, separator);
+        name = course.substring(separator + 3);
+      } else {
+        // Fallback in case a course has no " - " in it.
+        code = course;
+        name = '';
+      }
+
+      // Count only the assignments that belong to this course.
+      count = widget.assignments
+          .where((assignment) => assignment.course == course)
+          .length;
+    }
+
+    // Tapping a selected course again clears the filter.
+    void handleTap() {
+      if (course == null || selected) {
+        _selectCourse(null);
+      } else {
+        _selectCourse(course);
+      }
+    }
+
+    // Round icon. It changes color when the tile is selected.
+    final Widget avatar = CircleAvatar(
+      radius: 18,
+      backgroundColor: selected ? colors.primary : colors.secondaryContainer,
+      foregroundColor:
+          selected ? colors.onPrimary : colors.onSecondaryContainer,
+      child: Icon(
+        course == null ? Icons.apps : Icons.menu_book_outlined,
+        size: 20,
+      ),
+    );
+
+    // Small rounded badge showing the assignment count.
+    final Widget countBadge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text('$count', style: textTheme.labelLarge),
+    );
+
+    // GRID LAYOUT: icon and badge on top, code and name at the bottom.
+    final Widget gridContent = InkWell(
+      onTap: handleTap,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [avatar, countBadge],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  code,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (name.isNotEmpty)
+                  Text(
+                    name,
+                    style: textTheme.bodySmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    // LIST LAYOUT: icon on the left, text in the middle, badge on the right.
+    final Widget listContent = ListTile(
+      onTap: handleTap,
+      leading: avatar,
+      title: Text(
+        code,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: name.isEmpty
+          ? null
+          : Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
+      trailing: countBadge,
+    );
+
+    return Card(
+      // Grid tiles are spaced by the grid, list tiles need a small gap.
+      margin: grid ? EdgeInsets.zero : const EdgeInsets.symmetric(vertical: 4),
+      elevation: 0,
+
+      // Selected tiles get a colored background.
+      color: colors.surfaceContainerLow,
+
+      // Clip so the tap ripple stays inside the rounded corners.
+      clipBehavior: Clip.antiAlias,
+
+      // Rounded corners with a thin outline. The outline is thicker
+      // and colored when the tile is selected.
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: selected ? colors.primary : colors.outlineVariant,
+          width: selected ? 2 : 1,
+        ),
+      ),
+      child: grid ? gridContent : listContent,
+    );
+  }
+
   // --------------------------------------------------
   // BUILD ACADEMICS SCREEN
   // --------------------------------------------------
@@ -174,26 +322,62 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
         ),
         const SizedBox(height: 8),
 
-        // The same course filter applies to both the list and calendar.
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            ChoiceChip(
-              label: const Text('All courses'),
-              selected: _selectedCourse == null,
-              onSelected: (_) => _selectCourse(null),
-            ),
-            for (final String course in widget.courses)
-              ChoiceChip(
-                label: Text(course),
-                selected: _selectedCourse == course,
-                onSelected: (selected) {
-                  _selectCourse(selected ? course : null);
-                },
+        // Switch how the courses are shown without changing any course data.
+        Align(
+          alignment: Alignment.centerLeft,
+          child: SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment<bool>(
+                value: false,
+                label: Text('List'),
+                icon: Icon(Icons.view_list_outlined),
               ),
-          ],
+              ButtonSegment<bool>(
+                value: true,
+                label: Text('Grid'),
+                icon: Icon(Icons.grid_view_outlined),
+              ),
+            ],
+            selected: {_courseGridView},
+            onSelectionChanged: (selection) {
+              setState(() {
+                _courseGridView = selection.first;
+              });
+            },
+          ),
         ),
+        const SizedBox(height: 8),
+
+        // The same course filter applies to both the list and calendar.
+        if (_courseGridView)
+          // Grid: two tiles per row.
+          // shrinkWrap and NeverScrollableScrollPhysics let the grid sit
+          // inside the screen's ListView, so the whole page scrolls as one.
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+
+            // Width divided by height of each tile. Lower = taller tiles.
+            childAspectRatio: 1.2,
+            children: [
+              // null builds the "All courses" tile.
+              _buildCourseTile(null, grid: true),
+              for (final String course in widget.courses)
+                _buildCourseTile(course, grid: true),
+            ],
+          )
+        else
+          // List: one tile per row.
+          Column(
+            children: [
+              _buildCourseTile(null, grid: false),
+              for (final String course in widget.courses)
+                _buildCourseTile(course, grid: false),
+            ],
+          ),
 
         // Preserve the existing course rename and delete actions.
         if (_selectedCourse != null)
