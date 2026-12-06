@@ -5,7 +5,7 @@ import '../widgets/assignment_card.dart';
 import '../widgets/daily_goal_card.dart';
 import '../widgets/quick_action_card.dart';
 import '../widgets/section_title.dart';
-import '../widgets/campus_weather_card.dart';
+import '../widgets/weather_card.dart';
 
 // Shows the study goal and assignments that MainScreen passes in.
 class HomeScreen extends StatelessWidget {
@@ -118,9 +118,9 @@ class HomeScreen extends StatelessWidget {
           ),
 
         const SizedBox(height: 25),
-        const SectionTitle(title: 'Campus Weather'),
+        const SectionTitle(title: 'Local Weather'),
         const SizedBox(height: 12),
-        const CampusWeatherCard(),
+        const WeatherCard(),
         const SizedBox(height: 20),
       ],
     );
