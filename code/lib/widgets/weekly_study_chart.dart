@@ -2,19 +2,18 @@
 // No chart dependency: layout widgets keep the chart easy to explain and theme.
 
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 class WeeklyStudyChart extends StatelessWidget {
-  const WeeklyStudyChart({super.key, required this.dates, required this.seconds,});
+  const WeeklyStudyChart({
+    super.key,
+    required this.dates,
+    required this.seconds,
+  });
 
   final List<DateTime> dates;
   final List<int> seconds;
-
-  String _minutes(int value) {
-    if (value == 0) return '0';
-    if (value % 60 == 0) return '${value ~/ 60}';
-    return (value / 60).toStringAsFixed(1);
-  }
 
   String _duration(int seconds) {
     final int minutes = seconds ~/ 60;
@@ -37,16 +36,13 @@ class WeeklyStudyChart extends StatelessWidget {
         .take(count)
         .fold<int>(0, (sum, value) => sum + value);
 
-    final double averageMinutes =
-    count == 0 ? 0 : totalSeconds / 60 / count;
+    final double averageMinutes = count == 0 ? 0 : totalSeconds / 60 / count;
 
     final int peak = seconds
         .take(count)
-        .fold<int>(0, (largest, value) =>
-    value > largest ? value : largest);
+        .fold<int>(0, (largest, value) => value > largest ? value : largest);
 
-    final double ceiling =
-    math.max(1, (peak / 60).ceil()).toDouble();
+    final double ceiling = math.max(1, (peak / 60).ceil()).toDouble();
 
     final DateTime today = DateTime.now();
 
@@ -60,10 +56,7 @@ class WeeklyStudyChart extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Weekly total',
-                  style: theme.textTheme.bodySmall,
-                ),
+                Text('Weekly total', style: theme.textTheme.bodySmall),
                 const SizedBox(height: 4),
                 Text(
                   _duration(totalSeconds),
@@ -77,10 +70,7 @@ class WeeklyStudyChart extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
-                  'Daily average',
-                  style: theme.textTheme.bodySmall,
-                ),
+                Text('Daily average', style: theme.textTheme.bodySmall),
                 const SizedBox(height: 4),
                 Text(
                   '${averageMinutes.toStringAsFixed(1)} min',
@@ -115,15 +105,12 @@ class WeeklyStudyChart extends StatelessWidget {
                     // Horizontal reference lines.
                     Positioned.fill(
                       child: Column(
-                        mainAxisAlignment:
-                        MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: List.generate(
                           4,
-                              (_) => Divider(
+                          (_) => Divider(
                             height: 1,
-                            color: colors.outlineVariant.withValues(
-                              alpha: 0.5,
-                            ),
+                            color: colors.outlineVariant.withValues(alpha: 0.5),
                           ),
                         ),
                       ),
@@ -133,26 +120,24 @@ class WeeklyStudyChart extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: List.generate(count, (index) {
-                        final bool isToday =
-                        DateUtils.isSameDay(dates[index], today);
+                        final bool isToday = DateUtils.isSameDay(
+                          dates[index],
+                          today,
+                        );
 
                         final double fraction =
-                        ((seconds[index] / 60) / ceiling)
-                            .clamp(0.0, 1.0)
-                            .toDouble();
+                            ((seconds[index] / 60) / ceiling)
+                                .clamp(0.0, 1.0)
+                                .toDouble();
 
                         final Color barColor = isToday
                             ? colors.primary
                             : colors.secondaryContainer;
 
-                        final Color textColor = isToday
-                            ? colors.onPrimary
-                            : colors.onSecondaryContainer;
-
                         return Expanded(
                           child: Semantics(
                             label:
-                            '${dates[index].day}/${dates[index].month}: '
+                                '${dates[index].day}/${dates[index].month}: '
                                 '${seconds[index] ~/ 60} minutes '
                                 '${seconds[index] % 60} seconds',
                             child: Tooltip(
@@ -174,10 +159,12 @@ class WeeklyStudyChart extends StatelessWidget {
                                             decoration: BoxDecoration(
                                               color: barColor,
                                               borderRadius:
-                                              const BorderRadius.only(
-                                                topLeft: Radius.circular(8),
-                                                topRight: Radius.circular(8),
-                                              ),
+                                                  const BorderRadius.only(
+                                                    topLeft: Radius.circular(8),
+                                                    topRight: Radius.circular(
+                                                      8,
+                                                    ),
+                                                  ),
                                             ),
                                           ),
                                         ),
@@ -200,12 +187,16 @@ class WeeklyStudyChart extends StatelessWidget {
               // Day and date labels.
               Row(
                 children: List.generate(count, (index) {
-                  final bool isToday =
-                  DateUtils.isSameDay(dates[index], today);
+                  final bool isToday = DateUtils.isSameDay(dates[index], today);
 
                   const List<String> days = [
-                    'Mon', 'Tue', 'Wed', 'Thu',
-                    'Fri', 'Sat', 'Sun',
+                    'Mon',
+                    'Tue',
+                    'Wed',
+                    'Thu',
+                    'Fri',
+                    'Sat',
+                    'Sun',
                   ];
 
                   return Expanded(

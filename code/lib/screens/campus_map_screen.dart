@@ -16,8 +16,7 @@ class CampusMapScreen extends StatefulWidget {
   });
 
   @override
-  State<CampusMapScreen> createState() =>
-      _CampusMapScreenState();
+  State<CampusMapScreen> createState() => _CampusMapScreenState();
 }
 
 class _CampusMapScreenState extends State<CampusMapScreen> {
@@ -27,9 +26,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
 
   // Only include locations with coordinates.
   List<CampusLocation> get _mappedLocations =>
-      widget.locations
-          .where((location) => location.point != null)
-          .toList();
+      widget.locations.where((location) => location.point != null).toList();
 
   @override
   void initState() {
@@ -46,8 +43,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   }
 
   // Select a location and optionally move the map.
-  void _select(CampusLocation location,
-      {bool moveMap = false}) {
+  void _select(CampusLocation location, {bool moveMap = false}) {
     setState(() {
       _selected = location;
     });
@@ -63,10 +59,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
 
     _controller.fitCamera(
       CameraFit.coordinates(
-        coordinates: [
-          for (final location in _mappedLocations)
-            location.point!,
-        ],
+        coordinates: [for (final location in _mappedLocations) location.point!],
         padding: const EdgeInsets.all(48),
         maxZoom: 18,
       ),
@@ -88,9 +81,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
         child: Icon(
           Icons.location_on,
           size: size,
-          color: selected
-              ? Colors.red
-              : Colors.indigo,
+          color: selected ? Colors.red : Colors.indigo,
         ),
       ),
     );
@@ -102,8 +93,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     return FlutterMap(
       mapController: _controller,
       options: MapOptions(
-        initialCenter: selected?.point ??
-            const LatLng(43.9455, -78.8966),
+        initialCenter: selected?.point ?? const LatLng(43.9455, -78.8966),
         initialZoom: selected != null ? 18 : 16,
         onTap: (tapPosition, point) {
           setState(() {
@@ -113,8 +103,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       ),
       children: [
         TileLayer(
-          urlTemplate:
-          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           userAgentPackageName: 'com.example.code',
         ),
 
@@ -136,21 +125,16 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
         MarkerLayer(
           markers: [
             for (final location in _mappedLocations)
-              if (location != selected)
-                _buildMarker(location),
+              if (location != selected) _buildMarker(location),
 
-            if (selected?.point != null)
-              _buildMarker(selected!),
+            if (selected?.point != null) _buildMarker(selected!),
           ],
         ),
 
-        SimpleAttributionWidget(
-          source: const Text('OpenStreetMap contributors'),
-          onTap: () => launchUrl(
-            Uri.parse(
-              'https://www.openstreetmap.org/copyright',
-            ),
-          ),
+        SimpleAttributionLayer.singleLink(
+          text: 'OpenStreetMap contributors',
+          onTap: () =>
+              launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
         ),
       ],
     );
@@ -165,10 +149,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
             leading: Icon(location.icon),
             title: Text(location.name),
             subtitle: Text(location.category),
-            onTap: () => _select(
-              location,
-              moveMap: true,
-            ),
+            onTap: () => _select(location, moveMap: true),
           ),
       ],
     );
@@ -189,15 +170,9 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
       ),
       body: Column(
         children: [
-          Expanded(
-            flex: 3,
-            child: _buildMap(),
-          ),
+          Expanded(flex: 3, child: _buildMap()),
           const Divider(height: 1),
-          Expanded(
-            flex: 2,
-            child: _buildLocationList(),
-          ),
+          Expanded(flex: 2, child: _buildLocationList()),
         ],
       ),
     );

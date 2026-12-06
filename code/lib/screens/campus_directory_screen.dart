@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/campus_location.dart';
+
 import 'package:latlong2/latlong.dart';
+
 import 'campus_map_screen.dart';
 
 // Displays campus locations with search, category filters and saved favourites.
@@ -217,7 +219,8 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
 
     CampusLocation(
       name: 'Automotive Centre of Excellence (ACE)',
-      description: 'Automotive research, innovation and advanced testing facilities.',
+      description:
+          'Automotive research, innovation and advanced testing facilities.',
       address: '60 Founders Drive, Oshawa, ON',
       category: 'Buildings',
       icon: Icons.directions_car,
@@ -235,7 +238,8 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
 
     CampusLocation(
       name: 'Clean Energy Research Laboratory (CER)',
-      description: 'Research laboratories focused on clean energy technologies.',
+      description:
+          'Research laboratories focused on clean energy technologies.',
       address: '90 Founders Drive, Oshawa, ON',
       category: 'Buildings',
       icon: Icons.science,
@@ -263,7 +267,8 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
 
     CampusLocation(
       name: 'Office of the Registrar',
-      description: 'Support with course registration, academic records and enrolment.',
+      description:
+          'Support with course registration, academic records and enrolment.',
       address: 'Software and Informatics Research Centre, 40 Conlin Road, Oshawa, ON',
       category: 'Services',
       icon: Icons.assignment,
@@ -272,7 +277,8 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
 
     CampusLocation(
       name: 'Campus Store',
-      description: 'University merchandise, school supplies and course materials.',
+      description:
+          'University merchandise, school supplies and course materials.',
       address: 'Energy Research Centre, 30 Founders Drive, Oshawa, ON',
       category: 'Services',
       icon: Icons.shopping_bag,
@@ -336,17 +342,10 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => CampusMapScreen(
-          locations: _locations,
-          initialLocation: location,
-        ),
+        builder: (_) =>
+            CampusMapScreen(locations: _locations, initialLocation: location),
       ),
     );
-  }
-
-  void _showMapsError() {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Unable to open Maps.')));
   }
 
   // --------------------------------------------------
@@ -405,10 +404,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
           ),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(location.category),
-              Text(location.address),
-            ],
+            children: [Text(location.category), Text(location.address)],
           ),
           isThreeLine: true,
           trailing: heartButton,
@@ -555,9 +551,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => CampusMapScreen(
-                          locations: _locations,
-                        ),
+                        builder: (_) => CampusMapScreen(locations: _locations),
                       ),
                     );
                   },
@@ -756,9 +750,7 @@ class _CampusLocationDetailsState extends State<CampusLocationDetails> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: location.point != null
-                    ? widget.onOpenMaps
-                    : null,
+                onPressed: location.point != null ? widget.onOpenMaps : null,
                 icon: const Icon(Icons.map),
                 label: const Text('View on Campus Map'),
               ),

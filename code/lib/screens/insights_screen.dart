@@ -24,7 +24,7 @@ class InsightsScreen extends StatelessWidget {
     // Include today and the six calendar days before it.
     final List<DateTime> dates = List<DateTime>.generate(
       7,
-          (index) => DateTime(now.year, now.month, now.day - 6 + index),
+      (index) => DateTime(now.year, now.month, now.day - 6 + index),
     );
 
     final List<int> dailySeconds = dates.map((date) {
@@ -39,12 +39,17 @@ class InsightsScreen extends StatelessWidget {
       return seconds;
     }).toList();
 
-    final int weekSeconds =
-    dailySeconds.fold<int>(0, (sum, seconds) => sum + seconds);
-    final int totalSeconds =
-    sessions.fold<int>(0, (sum, session) => sum + session.seconds);
-    final int completed =
-        assignments.where((assignment) => assignment.isCompleted).length;
+    final int weekSeconds = dailySeconds.fold<int>(
+      0,
+      (sum, seconds) => sum + seconds,
+    );
+    final int totalSeconds = sessions.fold<int>(
+      0,
+      (sum, session) => sum + session.seconds,
+    );
+    final int completed = assignments
+        .where((assignment) => assignment.isCompleted)
+        .length;
 
     // A finished assignment does not count as overdue.
     final int overdue = assignments.where((assignment) {
@@ -54,10 +59,7 @@ class InsightsScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text(
-          'Your progress',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
+        Text('Your progress', style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 8),
         const Text(
           'Calculated from your current assignments and saved study sessions.',
@@ -68,14 +70,14 @@ class InsightsScreen extends StatelessWidget {
           completed: completed,
           remaining: assignments.length - completed,
         ),
+        // Include the remaining and overdue assignment counts.
+        _buildAssignmentCard(context, completed, overdue),
         _buildHeading(context, 'Study time by course'),
         _buildCourseCard(context, totalSeconds),
 
         // study trends
         _buildHeading(context, 'Study trends'),
-        StudyTrendChart(
-          sessions: sessions,
-        ),
+        StudyTrendChart(sessions: sessions),
         _buildHeading(context, 'Daily study activity'),
         const Text('Saved study minutes over the last 7 days.'),
         const SizedBox(height: 8),
@@ -95,7 +97,7 @@ class InsightsScreen extends StatelessWidget {
         const SizedBox(height: 16),
         const Text(
           'Only saved sessions count. Each session counts toward the day '
-              'it finished. Data currently resets when the app restarts.',
+          'it finished. Saved sessions remain available after restarting.',
         ),
       ],
     );
@@ -126,10 +128,10 @@ class InsightsScreen extends StatelessWidget {
   }
 
   Widget _buildAssignmentCard(
-      BuildContext context,
-      int completed,
-      int overdue,
-      ) {
+    BuildContext context,
+    int completed,
+    int overdue,
+  ) {
     final int total = assignments.length;
     final double completion = total == 0 ? 0.0 : completed / total;
 
@@ -165,8 +167,8 @@ class InsightsScreen extends StatelessWidget {
     }
 
     // Show the courses with the most study time first.
-    final List<MapEntry<String, int>> courseTotals =
-    secondsByCourse.entries.toList();
+    final List<MapEntry<String, int>> courseTotals = secondsByCourse.entries
+        .toList();
     courseTotals.sort((first, second) => second.value.compareTo(first.value));
 
     return Card(
@@ -186,10 +188,10 @@ class InsightsScreen extends StatelessWidget {
   }
 
   Widget _buildCourseBar(
-      BuildContext context,
-      MapEntry<String, int> course,
-      int totalSeconds,
-      ) {
+    BuildContext context,
+    MapEntry<String, int> course,
+    int totalSeconds,
+  ) {
     // Each bar shows this course's share of all saved study time.
     final double share = totalSeconds == 0 ? 0.0 : course.value / totalSeconds;
     final int percent = (share * 100).round();
@@ -217,11 +219,11 @@ class InsightsScreen extends StatelessWidget {
   }
 
   Widget _buildBar(
-      BuildContext context,
-      String label,
-      String amount,
-      double fraction,
-      ) {
+    BuildContext context,
+    String label,
+    String amount,
+    double fraction,
+  ) {
     final ColorScheme colors = Theme.of(context).colorScheme;
 
     return Padding(
