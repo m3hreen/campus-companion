@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../models/campus_location.dart';
+import 'package:latlong2/latlong.dart';
+import 'campus_map_screen.dart';
 
 // Displays campus locations with search, category filters and saved favourites.
 class CampusDirectoryScreen extends StatefulWidget {
@@ -88,6 +89,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
       address: 'Ontario Tech Library, 2000 Simcoe St N, Oshawa, ON L1G 0C5',
       category: 'Study',
       icon: Icons.local_library,
+      point: LatLng(43.9458, -78.8974),
     ),
     CampusLocation(
       name: 'Business and IT Building (BIT, formerly UB)',
@@ -98,6 +100,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
           '20 Founders Dr, Oshawa, ON L1G 0C5',
       category: 'Buildings',
       icon: Icons.business,
+      point: LatLng(43.94516, -78.89610),
     ),
     CampusLocation(
       name: 'Science Building (SCI, formerly UA)',
@@ -107,6 +110,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
           '31 Avenue of Champions, Oshawa, ON L1G 0C5',
       category: 'Buildings',
       icon: Icons.science,
+      point: LatLng(43.9445, -78.8964),
     ),
     CampusLocation(
       name: 'Shawenjigewining Hall (SHA)',
@@ -116,6 +120,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
           '40 Founders Dr, Oshawa, ON L1H 7K4',
       category: 'Buildings',
       icon: Icons.people,
+      point: LatLng(43.9462, -78.8966),
     ),
     CampusLocation(
       name: 'Energy Research Centre (ERC)',
@@ -125,6 +130,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
           '30 Founders Dr, Oshawa, ON L1G 0C8',
       category: 'Buildings',
       icon: Icons.bolt,
+      point: LatLng(43.94563, -78.89634),
     ),
     CampusLocation(
       name: 'Student Learning Centre',
@@ -136,6 +142,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
           '40 Founders Dr, Oshawa, ON L1H 7K4',
       category: 'Services',
       icon: Icons.school,
+      point: LatLng(43.9462, -78.8966),
     ),
     CampusLocation(
       name: 'Hunter’s Kitchen',
@@ -145,6 +152,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
           '20 Founders Dr, Oshawa, ON L1G 0C5',
       category: 'Food',
       icon: Icons.restaurant,
+      point: LatLng(43.94516, -78.89610),
     ),
     CampusLocation(
       name: 'Tim Hortons (SHA)',
@@ -154,6 +162,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
           '40 Founders Dr, Oshawa, ON L1H 7K4',
       category: 'Food',
       icon: Icons.coffee,
+      point: LatLng(43.9462, -78.8966),
     ),
     CampusLocation(
       name: 'Study Spaces',
@@ -165,6 +174,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
           '30 Founders Dr, Oshawa, ON L1G 0C8',
       category: 'Study',
       icon: Icons.local_library,
+      point: LatLng(43.94563, -78.89634),
     ),
   ];
 
@@ -193,31 +203,16 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
     }).toList();
   }
 
-  // --------------------------------------------------
-  // EXTERNAL MAPS NAVIGATION
-  // --------------------------------------------------
-
-  Future<void> _openMaps(CampusLocation location) async {
-    // Encode spaces and punctuation before adding the address to the URL.
-    final String query = Uri.encodeComponent(location.address);
-
-    final Uri uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=$query',
+  void _openMaps(CampusLocation location) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CampusMapScreen(
+          locations: _locations,
+          initialLocation: location,
+        ),
+      ),
     );
-
-    try {
-      final bool launched = await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
-
-      if (!launched && mounted) {
-        _showMapsError();
-      }
-    } catch (_) {
-      if (!mounted) return;
-      _showMapsError();
-    }
   }
 
   void _showMapsError() {
@@ -422,7 +417,25 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  icon: const Icon(Icons.map),
+                  label: const Text('View Campus Map'),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CampusMapScreen(
+                          locations: _locations,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
 
+              const SizedBox(height: 12),
               // Rebuild the list whenever the search text changes.
               TextField(
                 controller: _searchController,
@@ -513,7 +526,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
         Padding(
           padding: const EdgeInsets.all(8),
           child: Text(
-            'Campus directory • Locations open in Google Maps',
+            'Campus directory • Interactive campus map',
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 12,
@@ -614,9 +627,11 @@ class _CampusLocationDetailsState extends State<CampusLocationDetails> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: widget.onOpenMaps,
+                onPressed: location.point != null
+                    ? widget.onOpenMaps
+                    : null,
                 icon: const Icon(Icons.map),
-                label: const Text('Open in Maps'),
+                label: const Text('View on Campus Map'),
               ),
             ),
           ],
