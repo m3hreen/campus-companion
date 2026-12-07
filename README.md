@@ -214,16 +214,15 @@ See [`pubspec.yaml`](code/pubspec.yaml) and [`pubspec.lock`](code/pubspec.lock) 
 
 ## Known limitations
 
-- Data is stored on one device. There is no account or cloud synchronization.
+- Data is stored on the device using local storage. There is no cloud synchronization.
 - Uninstalling the app or clearing its data removes saved information.
 - Unsaved study sessions do not survive process termination.
 - Historical study sessions retain their recorded course names after course changes.
 - Notifications are implemented for Android and depend on permissions and Android scheduling behavior.
 - Weather and map tiles require internet access. Location-based weather also requires location permission.
 - All six reminder lead times and every permission or offline scenario have not been exhaustively tested.
-- Multilingual support is not included in this version.
 - The notes scanner is set up for Android only. It has not been configured or tested on iOS.
-- Scanned PDFs are stored in the app's private storage on one device. They are removed if the app is uninstalled or its data is cleared. Use the share option in the PDF viewer to keep a copy elsewhere.
+- Scanned PDFs are stored in the app's local storage. They are removed if the app is uninstalled or its data is cleared. Use the share option in the PDF viewer to keep a copy elsewhere.
 - Deleting a course does not delete its scanned notes. They remain under **All courses**.
 - Notes pages cannot be reordered after saving.
 
