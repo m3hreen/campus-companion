@@ -9,6 +9,8 @@ cd code
 flutter pub add url_launcher
 flutter pub add shared_preferences
 flutter pub add fl_chart
+flutter pub add geolocator http
+flutter pub add geocoding
 flutter pub get
 flutter run
 ```

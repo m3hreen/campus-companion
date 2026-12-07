@@ -1,0 +1,53 @@
+
+{
+  "appTitle": "Campus Compagnon",
+  "welcomeBack": "Bon retour !",
+  "welcomeTagline": "Un peu d'organisation. Plus de place pour apprendre.",
+  "welcomeDescription": "Organisez vos cours, concentrez-vous sur vos études et suivez vos progrès au même endroit.",
+  "stayOnTop": "Respectez vos échéances",
+  "studyAtYourPace": "Étudiez à votre rythme",
+  "celebrateProgress": "Célébrez vos progrès",
+  "begin": "Commencer",
+  "appearance": "Apparence",
+  "darkMode": "Mode sombre",
+  "darkModeDescription": "Modifiez l'apparence de tous les écrans.",
+  "notifications": "Notifications",
+  "assignmentReminders": "Rappels de devoirs",
+  "language": "Langue",
+  "languageDescription": "Choisissez la langue de votre application.",
+  "english": "Anglais",
+  "french": "Français",
+  "savedOnDevice": "Enregistré sur cet appareil",
+  "addAssignment": "Ajouter un devoir",
+    "editAssignment": "Modifier le devoir",
+    "assignmentTitle": "Titre du devoir",
+    "enterAssignmentTitle": "Saisissez un titre de devoir",
+    "course": "Cours",
+    "chooseCourse": "Choisissez un cours",
+    "priority": "Priorité",
+    "low": "Faible",
+    "medium": "Moyenne",
+    "high": "Élevée",
+    "descriptionOptional": "Description (facultatif)",
+    "due": "À remettre : {date}",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "homeSubtitle": "Voici votre aperçu du campus pour aujourd'hui.",
+    "quickActions": "Actions rapides",
+    "startStudying": "Commencer à étudier",
+    "assignmentProgress": "Progression des devoirs",
+    "viewAll": "Voir tout",
+    "upcomingAssignments": "Devoirs à venir",
+    "noUpcomingAssignments": "Aucun devoir à venir. Vous êtes à jour !",
+    "localWeather": "Météo locale",
+    "completedAssignments": "Devoirs terminés",
+    "percentCompleted": "{percent} % terminé",
+    "@percentCompleted": {
+      "placeholders": {
+        "percent": {
+          "type": "int"
+        }
+      }
+    }
+
+}

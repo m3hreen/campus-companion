@@ -24,10 +24,14 @@ class MainScreen extends StatefulWidget {
     super.key,
     required this.darkMode,
     required this.onDarkModeChanged,
+    required this.locale,
+    required this.onLocaleChanged,
   });
 
   final bool darkMode;
   final ValueChanged<bool> onDarkModeChanged;
+  final Locale locale;
+  final ValueChanged<Locale> onLocaleChanged;
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -900,6 +904,8 @@ class _MainScreenState extends State<MainScreen> {
       SettingsScreen(
         darkMode: widget.darkMode,
         onDarkModeChanged: widget.onDarkModeChanged,
+        locale: widget.locale,
+        onLocaleChanged: widget.onLocaleChanged,
         remindersEnabled: _remindersEnabled,
         onRemindersChanged: _changeReminders,
         updatingReminders: _updatingReminders,

@@ -1,0 +1,58 @@
+
+{
+  "appTitle": "Campus Companion",
+  "welcomeBack": "Welcome back!",
+  "welcomeTagline": "A little structure. More room to learn.",
+  "welcomeDescription": "Organize your courses, focus on your studies, and see your progress in one place.",
+  "stayOnTop": "Stay on top of deadlines",
+  "studyAtYourPace": "Study at your own pace",
+  "celebrateProgress": "Celebrate your progress",
+  "begin": "Begin",
+  "appearance": "Appearance",
+  "darkMode": "Dark mode",
+  "darkModeDescription": "Change the appearance of every screen.",
+  "notifications": "Notifications",
+  "assignmentReminders": "Assignment reminders",
+  "language": "Language",
+  "languageDescription": "Choose your preferred app language.",
+  "english": "English",
+  "french": "Français",
+  "savedOnDevice": "Saved on this device",
+  "addAssignment": "Add Assignment",
+    "editAssignment": "Edit Assignment",
+    "assignmentTitle": "Assignment title",
+    "enterAssignmentTitle": "Enter an assignment title",
+    "course": "Course",
+    "chooseCourse": "Choose a course",
+    "priority": "Priority",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "descriptionOptional": "Description (optional)",
+    "due": "Due: {date}",
+    "@due": {
+      "placeholders": {
+        "date": {
+          "type": "String"
+        }
+      }
+    },
+    "cancel": "Cancel",
+    "save": "Save",
+    "homeSubtitle": "Here is your campus overview for today.",
+    "quickActions": "Quick Actions",
+    "startStudying": "Start Studying",
+    "assignmentProgress": "Assignment Progress",
+    "viewAll": "View all",
+    "upcomingAssignments": "Upcoming Assignments",
+    "noUpcomingAssignments": "No upcoming assignments. You are all caught up!",
+    "localWeather": "Local Weather",
+    "completedAssignments": "Completed assignments",
+    "percentCompleted": "{percent}% completed",
+    "@percentCompleted": {
+      "placeholders": {
+        "percent": {
+          "type": "int"
+        }
+      }
+}

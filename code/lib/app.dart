@@ -5,6 +5,9 @@ import 'screens/main_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'services/notification_service.dart';
 
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/app_localizations.dart';
+
 // Sets up the theme and chooses the first screen.
 class CampusCompanionApp extends StatefulWidget {
   const CampusCompanionApp({super.key});
@@ -17,7 +20,8 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
   // --------------------------------------------------
   // APP STATE
   // --------------------------------------------------
-
+  static const String _languageKey = 'campus_language';
+  Locale _locale = const Locale('en');
   static const String _darkModeKey = 'campus_dark_mode';
 
   bool _darkMode = false;
@@ -25,6 +29,22 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
   bool _loadingTheme = true;
   bool _themeLoadFailed = false;
   bool _themeSaveFailed = false;
+
+  // setting language preferences
+  Future<void> _setLocale(Locale locale) async {
+    setState(() {
+      _locale = locale;
+    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _languageKey,
+        locale.languageCode,
+      );
+    } catch (e) {
+      debugPrint('Could not save language preference: $e');
+    }
+  }
 
   // Keep rapid theme changes in the order they were made.
   Future<void> _pendingThemeSave = Future<void>.value();
@@ -39,6 +59,7 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
   // RESTORE THEME AND CHECK HOW THE APP WAS OPENED
   // --------------------------------------------------
 
+
   Future<void> _loadTheme() async {
     setState(() {
       _loadingTheme = true;
@@ -46,16 +67,20 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
     });
 
     late final bool savedDarkMode;
+    late final String savedLanguage;
 
     try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final SharedPreferences prefs =
+        await SharedPreferences.getInstance();
 
       savedDarkMode = prefs.getBool(_darkModeKey) ?? false;
+      savedLanguage = prefs.getString(_languageKey) ?? 'en';
     } catch (_) {
       if (!mounted) return;
 
       setState(() {
         _themeLoadFailed = true;
+        _loadingTheme = true;
       });
 
       return;
@@ -66,13 +91,9 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
     int? launchAssignmentId;
 
     try {
-      // Initialize without requesting permission.
-      // MainScreen will open the assignment after its saved data loads.
       launchAssignmentId = await NotificationService.instance
           .getLaunchAssignmentId();
     } catch (_) {
-      // Notification setup must not prevent the app from opening.
-      // MainScreen provides notification error feedback and Retry.
       debugPrint('Could not check the notification launch.');
     }
 
@@ -80,9 +101,8 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
 
     setState(() {
       _darkMode = savedDarkMode;
+      _locale = Locale(savedLanguage);
 
-      // A notification opens MainScreen directly.
-      // Normal launches still show Welcome.
       if (launchAssignmentId != null) {
         _hasBegun = true;
       }
@@ -90,6 +110,7 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
       _loadingTheme = false;
     });
   }
+
 
   // --------------------------------------------------
   // APPLY AND SAVE DARK MODE
@@ -194,7 +215,17 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),
       themeMode: _darkMode ? ThemeMode.dark : ThemeMode.light,
-
+      locale: _locale,
+      supportedLocales: const [
+        Locale('en'),
+        Locale('fr'),
+      ],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       // Keep failed theme saves visible until a retry succeeds.
       builder: (context, child) {
         return Column(
@@ -251,7 +282,7 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
               ),
             )
           : _hasBegun
-          ? MainScreen(darkMode: _darkMode, onDarkModeChanged: _setDarkMode)
+          ? MainScreen(darkMode: _darkMode, onDarkModeChanged: _setDarkMode, locale: _locale, onLocaleChanged: _setLocale,)
           : WelcomeScreen(onBegin: _begin),
     );
   }

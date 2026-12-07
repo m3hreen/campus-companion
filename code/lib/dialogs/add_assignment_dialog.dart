@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/assignment.dart';
-
+import '../l10n/app_localizations.dart';
 // Use the same form to add a new assignment or edit an existing one.
 class AddAssignmentDialog extends StatefulWidget {
   const AddAssignmentDialog({
@@ -19,7 +19,6 @@ class AddAssignmentDialog extends StatefulWidget {
 
 class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
   static const List<String> _priorities = ['Low', 'Medium', 'High'];
-
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _title;
   late final TextEditingController _description;
@@ -41,6 +40,19 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
     _priority = existing?.priority ?? 'Medium';
   }
 
+  String _priorityLabel(String priority, AppLocalizations l10n,) {
+    switch (priority) {
+      case 'Low':
+        return l10n.low;
+      case 'Medium':
+        return l10n.medium;
+      case 'High':
+        return l10n.high;
+      default:
+        return priority;
+    }
+  }
+
   @override
   void dispose() {
     // Release the text controllers when the dialog closes.
@@ -48,21 +60,28 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
     _description.dispose();
     super.dispose();
   }
-
   Future<void> _pickDate() async {
     final DateTime now = DateTime.now();
-    final DateTime defaultLastDate = now.add(const Duration(days: 1825));
+    final DateTime defaultLastDate =
+    now.add(const Duration(days: 1825));
 
     // Keep the current deadline available, even if it's outside the usual range.
-    final DateTime earliest = _deadline.isBefore(now) ? _deadline : now;
-    final DateTime latest = _deadline.isAfter(defaultLastDate)
+    final DateTime earliest =
+    _deadline.isBefore(now) ? _deadline : now;
+
+    final DateTime latest =
+    _deadline.isAfter(defaultLastDate)
         ? _deadline
         : defaultLastDate;
 
     final DateTime? date = await showDatePicker(
       context: context,
       initialDate: _deadline,
-      firstDate: DateTime(earliest.year, earliest.month, earliest.day),
+      firstDate: DateTime(
+        earliest.year,
+        earliest.month,
+        earliest.day,
+      ),
       lastDate: latest,
     );
 
@@ -121,17 +140,22 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     final String dateLabel =
         '${_deadline.day}/${_deadline.month}/${_deadline.year}';
-    final String timeLabel = TimeOfDay.fromDateTime(_deadline).format(context);
+
+    final String timeLabel =
+    TimeOfDay.fromDateTime(_deadline).format(context);
 
     return AlertDialog(
       title: Text(
-        widget.assignment == null ? 'Add Assignment' : 'Edit Assignment',
+        widget.assignment == null
+            ? l10n.addAssignment
+            : l10n.editAssignment,
       ),
       content: SizedBox(
         width: 400,
-        // Let the user scroll through the form on a small screen.
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -141,26 +165,33 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
                 TextFormField(
                   controller: _title,
                   maxLength: 100,
-                  decoration: const InputDecoration(
-                    labelText: 'Assignment title',
+                  decoration: InputDecoration(
+                    labelText: l10n.assignmentTitle,
                   ),
                   validator: (value) {
                     if ((value ?? '').trim().isEmpty) {
-                      return 'Enter an assignment title';
+                      return l10n.enterAssignmentTitle;
                     }
                     return null;
                   },
                 ),
+
                 const SizedBox(height: 12),
+
                 DropdownButtonFormField<String>(
                   initialValue: _course,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Course'),
+                  decoration: InputDecoration(
+                    labelText: l10n.course,
+                  ),
                   items: [
                     for (final String course in widget.courses)
                       DropdownMenuItem<String>(
                         value: course,
-                        child: Text(course, overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          course,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                   ],
                   onChanged: (value) {
@@ -169,17 +200,23 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
                     });
                   },
                   validator: (value) =>
-                      value == null ? 'Choose a course' : null,
+                  value == null ? l10n.chooseCourse : null,
                 ),
+
                 const SizedBox(height: 12),
+
                 DropdownButtonFormField<String>(
                   initialValue: _priority,
-                  decoration: const InputDecoration(labelText: 'Priority'),
+                  decoration: InputDecoration(
+                    labelText: l10n.priority,
+                  ),
                   items: [
                     for (final String priority in _priorities)
                       DropdownMenuItem<String>(
                         value: priority,
-                        child: Text(priority),
+                        child: Text(
+                          _priorityLabel(priority, l10n),
+                        ),
                       ),
                   ],
                   onChanged: (value) {
@@ -188,20 +225,24 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
                     });
                   },
                 ),
+
                 const SizedBox(height: 12),
+
                 TextFormField(
                   controller: _description,
                   maxLines: 3,
                   maxLength: 500,
-                  decoration: const InputDecoration(
-                    labelText: 'Description (optional)',
+                  decoration: InputDecoration(
+                    labelText: l10n.descriptionOptional,
                   ),
                 ),
+
                 TextButton.icon(
                   onPressed: _pickDate,
                   icon: const Icon(Icons.calendar_today),
-                  label: Text('Due: $dateLabel'),
+                  label: Text(l10n.due(dateLabel)),
                 ),
+
                 TextButton.icon(
                   onPressed: _pickTime,
                   icon: const Icon(Icons.access_time),
@@ -213,12 +254,14 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
         ),
       ),
       actions: [
-        // Close the form without sending back an assignment.
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
-        FilledButton(onPressed: _save, child: const Text('Save')),
+        FilledButton(
+          onPressed: _save,
+          child: Text(l10n.save),
+        ),
       ],
     );
   }

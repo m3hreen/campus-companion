@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 
 // Displays settings. MainScreen and the app root own the saved values.
 class SettingsScreen extends StatelessWidget {
@@ -6,6 +7,8 @@ class SettingsScreen extends StatelessWidget {
     super.key,
     required this.darkMode,
     required this.onDarkModeChanged,
+    required this.locale,
+    required this.onLocaleChanged,
     this.remindersEnabled = false,
     this.onRemindersChanged,
     this.updatingReminders = false,
@@ -15,6 +18,10 @@ class SettingsScreen extends StatelessWidget {
   final bool darkMode;
   final ValueChanged<bool> onDarkModeChanged;
 
+  // language preference
+  final Locale locale;
+  final ValueChanged<Locale> onLocaleChanged;
+
   // MainScreen will handle permission, storage and reminder scheduling.
   final bool remindersEnabled;
   final ValueChanged<bool>? onRemindersChanged;
@@ -22,6 +29,7 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final TextTheme textTheme = Theme.of(context).textTheme;
 
     return ListView(
@@ -31,12 +39,12 @@ class SettingsScreen extends StatelessWidget {
         // APPEARANCE
         // --------------------------------------------------
 
-        Text('Appearance', style: textTheme.titleLarge),
+        Text(l10n.appearance, style: textTheme.titleLarge),
         const SizedBox(height: 12),
         Card(
           child: SwitchListTile(
             secondary: const Icon(Icons.dark_mode_outlined),
-            title: const Text('Dark mode'),
+            title: Text(l10n.darkMode),
             subtitle: const Text('Change the appearance of every screen.'),
             value: darkMode,
             onChanged: onDarkModeChanged,
@@ -45,14 +53,50 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 24),
 
         // --------------------------------------------------
+        // LANGUAGE PREFERENCE
+        // --------------------------------------------------
+        const SizedBox(height: 24),
+
+        Text(l10n.language, style: textTheme.titleLarge),
+        const SizedBox(height: 12),
+
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.language),
+            title: const Text('App Language'),
+            subtitle: const Text(
+              'Choose your preferred language.',
+            ),
+            trailing: DropdownButton<Locale>(
+              value: locale,
+              underline: const SizedBox.shrink(),
+              items: [
+                DropdownMenuItem(
+                  value: Locale('en'),
+                  child: Text('English'),
+                ),
+                DropdownMenuItem(
+                  value: Locale('fr'),
+                  child: Text('Français'),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  onLocaleChanged(value);
+                }
+              },
+            ),
+          ),
+        ),
+        // --------------------------------------------------
         // ASSIGNMENT NOTIFICATIONS
         // --------------------------------------------------
-        Text('Notifications', style: textTheme.titleLarge),
+        Text(l10n.notifications, style: textTheme.titleLarge),
         const SizedBox(height: 12),
         Card(
           child: SwitchListTile(
             secondary: const Icon(Icons.notifications_outlined),
-            title: const Text('Assignment reminders'),
+            title: Text(l10n.assignmentReminders),
             subtitle: Text(
               updatingReminders
                   ? 'Updating reminders…'
@@ -75,7 +119,7 @@ class SettingsScreen extends StatelessWidget {
         // --------------------------------------------------
         // LOCAL STORAGE
         // --------------------------------------------------
-        Text('Saved on this device', style: textTheme.titleLarge),
+        Text(l10n.savedOnDevice, style: textTheme.titleLarge),
         const SizedBox(height: 12),
         const Text(
           'Your courses, assignments, saved study sessions, daily goal '

@@ -6,6 +6,7 @@ import '../widgets/daily_goal_card.dart';
 import '../widgets/quick_action_card.dart';
 import '../widgets/section_title.dart';
 import '../widgets/weather_card.dart';
+import '../l10n/app_localizations.dart';
 
 // Shows the study goal and assignments that MainScreen passes in.
 class HomeScreen extends StatelessWidget {
