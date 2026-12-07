@@ -289,6 +289,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
+
+  /// No description provided for @homeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is your campus overview for today.'**
+  String get homeSubtitle;
+
+  /// No description provided for @quickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Actions'**
+  String get quickActions;
+
+  /// No description provided for @startStudying.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Studying'**
+  String get startStudying;
+
+  /// No description provided for @assignmentProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment Progress'**
+  String get assignmentProgress;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get viewAll;
+
+  /// No description provided for @upcomingAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Assignments'**
+  String get upcomingAssignments;
+
+  /// No description provided for @noUpcomingAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming assignments. You are all caught up!'**
+  String get noUpcomingAssignments;
+
+  /// No description provided for @localWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Weather'**
+  String get localWeather;
+
+  /// No description provided for @completedAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed assignments'**
+  String get completedAssignments;
+
+  /// No description provided for @percentCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% completed'**
+  String percentCompleted(int percent);
 }
 
 class _AppLocalizationsDelegate

@@ -48,11 +48,12 @@
     "noUpcomingAssignments": "No upcoming assignments. You are all caught up!",
     "localWeather": "Local Weather",
     "completedAssignments": "Completed assignments",
-    "percentCompleted": "{percent}% completed",
-    "@percentCompleted": {
-      "placeholders": {
-        "percent": {
-          "type": "int"
+      "percentCompleted": "{percent}% completed",
+      "@percentCompleted": {
+        "placeholders": {
+          "percent": {
+            "type": "int"
+          }
         }
       }
-}
+    }

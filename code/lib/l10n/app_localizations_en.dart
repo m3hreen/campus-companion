@@ -107,4 +107,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get save => 'Save';
+
+  @override
+  String get homeSubtitle => 'Here is your campus overview for today.';
+
+  @override
+  String get quickActions => 'Quick Actions';
+
+  @override
+  String get startStudying => 'Start Studying';
+
+  @override
+  String get assignmentProgress => 'Assignment Progress';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get upcomingAssignments => 'Upcoming Assignments';
+
+  @override
+  String get noUpcomingAssignments =>
+      'No upcoming assignments. You are all caught up!';
+
+  @override
+  String get localWeather => 'Local Weather';
+
+  @override
+  String get completedAssignments => 'Completed assignments';
+
+  @override
+  String percentCompleted(int percent) {
+    return '$percent% completed';
+  }
 }

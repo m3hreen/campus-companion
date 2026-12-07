@@ -109,4 +109,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get save => 'Enregistrer';
+
+  @override
+  String get homeSubtitle => 'Voici votre aperçu du campus pour aujourd\'hui.';
+
+  @override
+  String get quickActions => 'Actions rapides';
+
+  @override
+  String get startStudying => 'Commencer à étudier';
+
+  @override
+  String get assignmentProgress => 'Progression des devoirs';
+
+  @override
+  String get viewAll => 'Voir tout';
+
+  @override
+  String get upcomingAssignments => 'Devoirs à venir';
+
+  @override
+  String get noUpcomingAssignments =>
+      'Aucun devoir à venir. Vous êtes à jour !';
+
+  @override
+  String get localWeather => 'Météo locale';
+
+  @override
+  String get completedAssignments => 'Devoirs terminés';
+
+  @override
+  String percentCompleted(int percent) {
+    return '$percent % terminé';
+  }
 }
