@@ -1,6 +1,7 @@
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 
 class AssignmentPieChart extends StatelessWidget {
   const AssignmentPieChart({
@@ -14,17 +15,18 @@ class AssignmentPieChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
 
     final int total = completed + remaining;
 
     if (total == 0) {
-      return const Card(
+      return Card(
         child: Padding(
           padding: EdgeInsets.all(20),
           child: Center(
-            child: Text('No assignments yet. Add one in Academics.'),
+            child: Text(l10n.noAssignments),
           ),
         ),
       );
@@ -55,7 +57,7 @@ class AssignmentPieChart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Assignment progress',
+              l10n.assignmentProgressChart,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -91,7 +93,7 @@ class AssignmentPieChart extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'Completed',
+                              l10n.completed,
                               style: theme.textTheme.bodySmall,
                             ),
                           ],
@@ -109,20 +111,20 @@ class AssignmentPieChart extends StatelessWidget {
                     children: [
                       _buildLegend(
                         context,
-                        'Completed',
+                        l10n.completed,
                         completed,
                         colors.primary,
                       ),
                       const SizedBox(height: 20),
                       _buildLegend(
                         context,
-                        'Remaining',
+                        l10n.remaining,
                         remaining,
                         colors.secondaryContainer,
                       ),
                       const SizedBox(height: 20),
                       Text(
-                        '$total assignments total',
+                        '$total ${l10n.assignmentsTotal}',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],

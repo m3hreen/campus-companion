@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import '../models/assignment.dart';
+import '../l10n/app_localizations.dart';
 
 class AssignmentCard extends StatelessWidget {
 
@@ -20,7 +21,7 @@ class AssignmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       elevation: 0,
       color: Theme.of(context).colorScheme.surface,
@@ -81,7 +82,7 @@ class AssignmentCard extends StatelessWidget {
                       const SizedBox(width: 5),
 
                       Text(
-                        'Due: ${formatDate(assignment.dueDate)}',
+                        l10n.due(formatDate(assignment.dueDate)),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 12,

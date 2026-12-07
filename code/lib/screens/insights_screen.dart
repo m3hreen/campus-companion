@@ -5,6 +5,7 @@ import '../models/study_session.dart';
 import '../widgets/weekly_study_chart.dart';
 import '../widgets/charts/assignment_pie_chart.dart';
 import '../widgets/charts/study_trend_chart.dart';
+import '../l10n/app_localizations.dart';
 
 // Calculates progress from the assignments and study sessions passed in.
 class InsightsScreen extends StatelessWidget {
@@ -20,6 +21,7 @@ class InsightsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DateTime now = DateTime.now();
+    final l10n = AppLocalizations.of(context)!;
 
     // Include today and the six calendar days before it.
     final List<DateTime> dates = List<DateTime>.generate(
@@ -59,27 +61,25 @@ class InsightsScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text('Your progress', style: Theme.of(context).textTheme.headlineSmall),
+        Text(l10n.yourProgress, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 8),
-        const Text(
-          'Calculated from your current assignments and saved study sessions.',
-        ),
+        Text(l10n.progressDescription),
         const SizedBox(height: 16),
-        _buildSummaryCard(totalSeconds, weekSeconds),
+        _buildSummaryCard(context, totalSeconds, weekSeconds),
         AssignmentPieChart(
           completed: completed,
           remaining: assignments.length - completed,
         ),
         // Include the remaining and overdue assignment counts.
         _buildAssignmentCard(context, completed, overdue),
-        _buildHeading(context, 'Study time by course'),
+        _buildHeading(context, l10n.studyTimeByCourse),
         _buildCourseCard(context, totalSeconds),
 
         // study trends
-        _buildHeading(context, 'Study trends'),
+        _buildHeading(context, l10n.studyTrends),
         StudyTrendChart(sessions: sessions),
-        _buildHeading(context, 'Daily study activity'),
-        const Text('Saved study minutes over the last 7 days.'),
+        _buildHeading(context, l10n.dailyStudyActivity),
+        Text(l10n.weeklyStudyDescription),
         const SizedBox(height: 8),
         Card(
           child: Padding(
@@ -88,38 +88,40 @@ class InsightsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (weekSeconds == 0)
-                  const Text('No saved study time in the last 7 days.'),
+                  Text(l10n.noWeeklyStudy),
                 WeeklyStudyChart(dates: dates, seconds: dailySeconds),
               ],
             ),
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
-          'Only saved sessions count. Each session counts toward the day '
-          'it finished. Saved sessions remain available after restarting.',
-        ),
+        Text(l10n.insightsDescription),
       ],
     );
   }
 
-  Widget _buildSummaryCard(int totalSeconds, int weekSeconds) {
+  Widget _buildSummaryCard(
+      BuildContext context,
+      int totalSeconds,
+      int weekSeconds,
+      ) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       child: Column(
         children: [
           ListTile(
             leading: const Icon(Icons.timer_outlined),
-            title: const Text('Total study time'),
+            title: Text(l10n.totalStudyTime),
             subtitle: Text(_formatDuration(totalSeconds)),
           ),
           ListTile(
             leading: const Icon(Icons.date_range),
-            title: const Text('Last 7 days'),
+            title: Text(l10n.lastSevenDays),
             subtitle: Text(_formatDuration(weekSeconds)),
           ),
           ListTile(
             leading: const Icon(Icons.history),
-            title: const Text('Saved sessions'),
+            title: Text(l10n.savedSessions),
             subtitle: Text('${sessions.length}'),
           ),
         ],
@@ -132,6 +134,7 @@ class InsightsScreen extends StatelessWidget {
     int completed,
     int overdue,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     final int total = assignments.length;
     final double completion = total == 0 ? 0.0 : completed / total;
 
@@ -142,15 +145,15 @@ class InsightsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (total == 0)
-              const Text('No assignments yet. Add one in Academics.')
+              Text(l10n.noAssignments)
             else
               _buildBar(
                 context,
-                '$completed of $total completed',
+                '$completed ${l10n.outOf} $total ${l10n.completed}',
                 '${(completion * 100).round()}%',
                 completion,
               ),
-            Text('${total - completed} remaining • $overdue overdue'),
+            Text('${total - completed} ${l10n.remaining} • $overdue ${l10n.overdue}'),
           ],
         ),
       ),
@@ -160,6 +163,7 @@ class InsightsScreen extends StatelessWidget {
   Widget _buildCourseCard(BuildContext context, int totalSeconds) {
     // Each course name points to its total number of study seconds.
     final Map<String, int> secondsByCourse = {};
+    final l10n = AppLocalizations.of(context)!;
 
     for (final StudySession session in sessions) {
       final int previousSeconds = secondsByCourse[session.course] ?? 0;
@@ -178,7 +182,7 @@ class InsightsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (courseTotals.isEmpty)
-              const Text('Save a study session to see your course breakdown.'),
+              Text(l10n.courseBreakdown),
             for (final MapEntry<String, int> course in courseTotals)
               _buildCourseBar(context, course, totalSeconds),
           ],

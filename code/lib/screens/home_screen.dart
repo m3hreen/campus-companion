@@ -8,6 +8,7 @@ import '../widgets/section_title.dart';
 import '../widgets/weather_card.dart';
 import '../l10n/app_localizations.dart';
 
+
 // Shows the study goal and assignments that MainScreen passes in.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -33,6 +34,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final ColorScheme colors = Theme.of(context).colorScheme;
     final int completedCount = assignments
         .where((assignment) => assignment.isCompleted)
@@ -50,26 +52,26 @@ class HomeScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const Text(
-          'Welcome back!',
-          style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
+        Text(
+          l10n.welcomeBack,
+          style: const TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 5),
         Text(
-          'Here is your campus overview for today.',
+          l10n.homeSubtitle,
           style: TextStyle(fontSize: 14, color: colors.onSurfaceVariant),
         ),
         const SizedBox(height: 25),
         DailyGoalCard(studiedSeconds: studiedSeconds, goalMinutes: goalMinutes),
         const SizedBox(height: 20),
-        const SectionTitle(title: 'Quick Actions'),
+        SectionTitle(title: l10n.quickActions),
         const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: QuickActionCard(
                 icon: Icons.add_task,
-                title: 'Add Assignment',
+                title: l10n.addAssignment,
                 onTap: onAddAssignment,
               ),
             ),
@@ -77,35 +79,37 @@ class HomeScreen extends StatelessWidget {
             Expanded(
               child: QuickActionCard(
                 icon: Icons.play_circle_outline,
-                title: 'Start Studying',
+                title: l10n.startStudying,
                 onTap: onOpenStudy,
               ),
             ),
           ],
         ),
         const SizedBox(height: 25),
-        const SectionTitle(title: 'Assignment Progress'),
+        SectionTitle(title: l10n.assignmentProgress),
         const SizedBox(height: 12),
-        _buildProgressCard(colors, completedCount, totalCount),
+        _buildProgressCard(l10n, colors, completedCount, totalCount),
         const SizedBox(height: 25),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const SectionTitle(title: 'Upcoming Assignments'),
+            Expanded(
+              child: SectionTitle(title: l10n.upcomingAssignments),
+            ),
             TextButton(
               onPressed: onOpenAcademics,
-              child: const Text('View all'),
+              child: Text(l10n.viewAll),
             ),
           ],
         ),
         const SizedBox(height: 8),
         if (upcomingAssignments.isEmpty)
-          const Card(
+          Card(
             elevation: 0,
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Text(
-                'No upcoming assignments. You are all caught up!',
+                l10n.noUpcomingAssignments,
                 textAlign: TextAlign.center,
               ),
             ),
@@ -119,7 +123,7 @@ class HomeScreen extends StatelessWidget {
           ),
 
         const SizedBox(height: 25),
-        const SectionTitle(title: 'Local Weather'),
+        SectionTitle(title: l10n.localWeather),
         const SizedBox(height: 12),
         const WeatherCard(),
         const SizedBox(height: 20),
@@ -128,9 +132,10 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildProgressCard(
-    ColorScheme colors,
-    int completedCount,
-    int totalCount,
+      AppLocalizations l10n,
+      ColorScheme colors,
+      int completedCount,
+      int totalCount,
   ) {
     // Show 0% when the list is empty so we don't divide by zero.
     final double progress = totalCount == 0 ? 0.0 : completedCount / totalCount;
@@ -147,9 +152,11 @@ class HomeScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Completed assignments',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                Expanded(
+                  child: Text(
+                    l10n.completedAssignments,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
                 Text(
                   '$completedCount / $totalCount',
@@ -167,7 +174,7 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              '$percentCompleted% completed',
+              l10n.percentCompleted(percentCompleted),
               style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
             ),
           ],

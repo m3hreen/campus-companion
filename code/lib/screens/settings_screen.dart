@@ -45,7 +45,7 @@ class SettingsScreen extends StatelessWidget {
           child: SwitchListTile(
             secondary: const Icon(Icons.dark_mode_outlined),
             title: Text(l10n.darkMode),
-            subtitle: const Text('Change the appearance of every screen.'),
+            subtitle: Text(l10n.darkModeDescription),
             value: darkMode,
             onChanged: onDarkModeChanged,
           ),
@@ -63,10 +63,8 @@ class SettingsScreen extends StatelessWidget {
         Card(
           child: ListTile(
             leading: const Icon(Icons.language),
-            title: const Text('App Language'),
-            subtitle: const Text(
-              'Choose your preferred language.',
-            ),
+            title: Text(l10n.appLanguage),
+            subtitle: Text(l10n.languageDescription),
             trailing: DropdownButton<Locale>(
               value: locale,
               underline: const SizedBox.shrink(),
@@ -99,9 +97,8 @@ class SettingsScreen extends StatelessWidget {
             title: Text(l10n.assignmentReminders),
             subtitle: Text(
               updatingReminders
-                  ? 'Updating reminders…'
-                  : 'Receive Android notifications at assignment deadlines. '
-                        'Android may delay delivery.',
+                  ? l10n.updatingReminders
+                  : l10n.remindersDescription,
             ),
             value: remindersEnabled,
 
@@ -110,10 +107,7 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
-          'Enabling reminders asks for notification permission. '
-          'Completed assignments do not receive deadline reminders.',
-        ),
+        Text(l10n.remindersPermissionDescription),
         const SizedBox(height: 24),
 
         // --------------------------------------------------
@@ -121,11 +115,7 @@ class SettingsScreen extends StatelessWidget {
         // --------------------------------------------------
         Text(l10n.savedOnDevice, style: textTheme.titleLarge),
         const SizedBox(height: 12),
-        const Text(
-          'Your courses, assignments, saved study sessions, daily goal '
-          'and dark mode preference remain available after restarting '
-          'the app.',
-        ),
+        Text(l10n.savedDataDescription),
       ],
     );
   }

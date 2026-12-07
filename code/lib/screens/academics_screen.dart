@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/assignment.dart';
 import '../widgets/assignment_calendar.dart';
+import '../l10n/app_localizations.dart';
 
 // Displays shared courses and assignments in list or calendar view.
 class AcademicsScreen extends StatefulWidget {
@@ -83,7 +84,24 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
   // ASSIGNMENT LIST CARD
   // --------------------------------------------------
 
+  String _localizedPriority(
+      String priority,
+      AppLocalizations l10n,
+      ) {
+    switch (priority.toLowerCase()) {
+      case 'low':
+        return l10n.low;
+      case 'medium':
+        return l10n.medium;
+      case 'high':
+        return l10n.high;
+      default:
+        return priority;
+    }
+  }
+
   Widget _buildAssignmentCard(BuildContext context, Assignment assignment) {
+    final l10n = AppLocalizations.of(context)!;
     final DateTime dueDate = assignment.dueDate;
     final String date = '${dueDate.day}/${dueDate.month}/${dueDate.year}';
     final String time = TimeOfDay.fromDateTime(dueDate).format(context);
@@ -108,8 +126,8 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
               ),
               subtitle: Text(assignment.course),
             ),
-            Text('Due: $date at $time'),
-            Text('Priority: ${assignment.priority}'),
+            Text(l10n.due('$date ${l10n.atTime} $time')),
+            Text('${l10n.priority}: ${_localizedPriority(assignment.priority, l10n)}'),
             if (assignment.description.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -123,12 +141,12 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
                 TextButton.icon(
                   onPressed: () => widget.onEdit(assignment),
                   icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit'),
+                  label: Text(l10n.edit),
                 ),
                 TextButton.icon(
                   onPressed: () => widget.onDelete(assignment),
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('Delete'),
+                  label: Text(l10n.delete),
                 ),
               ],
             ),
@@ -146,6 +164,7 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
   // Builds one course tile. Pass null to build the "All courses" tile.
   // grid = true gives the compact grid layout, false gives the list row.
   Widget _buildCourseTile(String? course, {required bool grid}) {
+    final l10n = AppLocalizations.of(context)!;
     final ColorScheme colors = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
 
@@ -153,8 +172,8 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
     final bool selected = _selectedCourse == course;
 
     // Courses are stored as "CODE - Name", so split them into two parts.
-    String code = 'All courses';
-    String name = 'Show every assignment';
+    String code = l10n.allCourses;
+    String name = l10n.showEveryAssignment;
     int count = widget.assignments.length;
 
     if (course != null) {
@@ -291,13 +310,14 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final List<Assignment> visible = _getVisibleAssignments();
     final TextTheme textTheme = Theme.of(context).textTheme;
 
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text('Courses & assignments', style: textTheme.headlineSmall),
+        Text(l10n.coursesAndAssignments, style: textTheme.headlineSmall),
         const SizedBox(height: 12),
 
         // Add actions remain available in either view.
@@ -308,12 +328,12 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
             OutlinedButton.icon(
               onPressed: widget.onAddCourse,
               icon: const Icon(Icons.add),
-              label: const Text('Add Course'),
+              label: Text(l10n.addCourse),
             ),
             FilledButton.icon(
               onPressed: widget.onAddAssignment,
               icon: const Icon(Icons.add_task),
-              label: const Text('Add Assignment'),
+              label: Text(l10n.addAssignment),
             ),
 
             // Opens the notes scanner on a new page.
@@ -321,13 +341,13 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
             OutlinedButton.icon(
               onPressed: widget.onOpenNotes,
               icon: const Icon(Icons.description_outlined),
-              label: const Text('Notes'),
+              label: Text(l10n.notes),
             ),
           ],
         ),
         const SizedBox(height: 16),
         Text(
-          'Courses (${widget.courses.length})',
+          '${l10n.courses} (${widget.courses.length})',
           style: textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
@@ -336,16 +356,16 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
         Align(
           alignment: Alignment.centerLeft,
           child: SegmentedButton<bool>(
-            segments: const [
+            segments: [
               ButtonSegment<bool>(
                 value: false,
-                label: Text('List'),
-                icon: Icon(Icons.view_list_outlined),
+                label: Text(l10n.listView),
+                icon: const Icon(Icons.view_list_outlined),
               ),
               ButtonSegment<bool>(
                 value: true,
-                label: Text('Grid'),
-                icon: Icon(Icons.grid_view_outlined),
+                label: Text(l10n.gridView),
+                icon: const Icon(Icons.grid_view_outlined),
               ),
             ],
             selected: {_courseGridView},
@@ -397,19 +417,19 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
               TextButton.icon(
                 onPressed: () => widget.onEditCourse(_selectedCourse!),
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('Edit course'),
+                label: Text(l10n.editCourse),
               ),
               TextButton.icon(
                 onPressed: () => widget.onDeleteCourse(_selectedCourse!),
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Delete course'),
+                label: Text(l10n.deleteCourse),
               ),
             ],
           ),
 
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Show completed assignments'),
+          title: Text(l10n.showCompletedAssignments),
           value: _showCompleted,
           onChanged: (value) {
             setState(() {
@@ -423,16 +443,16 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
         Align(
           alignment: Alignment.centerLeft,
           child: SegmentedButton<bool>(
-            segments: const [
+            segments: [
               ButtonSegment<bool>(
                 value: false,
-                label: Text('List'),
-                icon: Icon(Icons.list_outlined),
+                label: Text(l10n.listView),
+                icon: const Icon(Icons.list_outlined),
               ),
               ButtonSegment<bool>(
                 value: true,
-                label: Text('Calendar'),
-                icon: Icon(Icons.calendar_month_outlined),
+                label: Text(l10n.calendar),
+                icon: const Icon(Icons.calendar_month_outlined),
               ),
             ],
             selected: {_calendarView},
@@ -448,12 +468,15 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
         if (_calendarView)
           AssignmentCalendar(assignments: visible, onToggle: widget.onToggle)
         else ...[
-          Text('Assignments (${visible.length})', style: textTheme.titleMedium),
+          Text(
+            '${l10n.assignments} (${visible.length})',
+            style: textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
           if (visible.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('No assignments match this view.'),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(l10n.noMatchingAssignments),
             ),
           for (final Assignment assignment in visible)
             _buildAssignmentCard(context, assignment),

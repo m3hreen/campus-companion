@@ -4,6 +4,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 
 class WeeklyStudyChart extends StatelessWidget {
   const WeeklyStudyChart({
@@ -26,6 +27,7 @@ class WeeklyStudyChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
 
@@ -56,7 +58,7 @@ class WeeklyStudyChart extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Weekly total', style: theme.textTheme.bodySmall),
+        Text(l10n.weeklyTotal, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 4),
                 Text(
                   _duration(totalSeconds),
@@ -70,7 +72,7 @@ class WeeklyStudyChart extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('Daily average', style: theme.textTheme.bodySmall),
+                Text(l10n.dailyAverage, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 4),
                 Text(
                   '${averageMinutes.toStringAsFixed(1)} min',
@@ -86,7 +88,7 @@ class WeeklyStudyChart extends StatelessWidget {
         const SizedBox(height: 24),
 
         Text(
-          'Minutes studied',
+          l10n.minutesStudied,
           style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -138,8 +140,8 @@ class WeeklyStudyChart extends StatelessWidget {
                           child: Semantics(
                             label:
                                 '${dates[index].day}/${dates[index].month}: '
-                                '${seconds[index] ~/ 60} minutes '
-                                '${seconds[index] % 60} seconds',
+                                    '${seconds[index] ~/ 60} min '
+                                    '${seconds[index] % 60} s',
                             child: Tooltip(
                               message: _duration(seconds[index]),
                               child: Padding(
@@ -189,15 +191,10 @@ class WeeklyStudyChart extends StatelessWidget {
                 children: List.generate(count, (index) {
                   final bool isToday = DateUtils.isSameDay(dates[index], today);
 
-                  const List<String> days = [
-                    'Mon',
-                    'Tue',
-                    'Wed',
-                    'Thu',
-                    'Fri',
-                    'Sat',
-                    'Sun',
-                  ];
+                  final List<String> days =
+                  Localizations.localeOf(context).languageCode == 'fr'
+                      ? const ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+                      : const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
                   return Expanded(
                     child: Column(

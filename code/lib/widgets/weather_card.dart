@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/location_service.dart';
 import '../services/weather_service.dart';
 import 'package:geocoding/geocoding.dart';
+import '../l10n/app_localizations.dart';
 
 class WeatherCard extends StatefulWidget {
   const WeatherCard({super.key});
@@ -87,6 +88,43 @@ class _WeatherCardState extends State<WeatherCard> {
     }
   }
 
+  String _localizedWeatherDescription(
+      int code,
+      AppLocalizations l10n,
+      ) {
+    if (code == 0) return l10n.clearSky;
+    if (code == 1) return l10n.mainlyClear;
+    if (code == 2) return l10n.partlyCloudy;
+    if (code == 3) return l10n.overcast;
+    if (code == 45 || code == 48) return l10n.foggy;
+    if (code >= 51 && code <= 57) return l10n.drizzle;
+    if (code >= 61 && code <= 67) return l10n.rainy;
+    if (code >= 71 && code <= 77) return l10n.snowy;
+    if (code >= 80 && code <= 82) return l10n.rainShowers;
+    if (code == 85 || code == 86) return l10n.snowShowers;
+    if (code >= 95 && code <= 99) return l10n.thunderstorm;
+
+    return l10n.unknownWeather;
+  }
+
+  String _localizedError(
+      String error,
+      AppLocalizations l10n,
+      ) {
+    switch (error) {
+      case 'Please enable location services.':
+        return l10n.enableLocationServices;
+      case 'Location permission was denied.':
+        return l10n.locationDenied;
+      case 'Please allow location access in your app settings.':
+        return l10n.allowLocationAccess;
+      case 'Failed to retrieve weather.':
+        return l10n.weatherFailed;
+      default:
+        return l10n.weatherUnavailable;
+    }
+  }
+
   IconData _getWeatherIcon(int code) {
     if (code == 0 || code == 1) return Icons.wb_sunny;
     if (code == 2 || code == 3) return Icons.cloud;
@@ -101,6 +139,7 @@ class _WeatherCardState extends State<WeatherCard> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Card(
       elevation: 0,
@@ -141,11 +180,16 @@ class _WeatherCardState extends State<WeatherCard> {
                           ),
                         ),
                         Text(
-                          _weatherService.getWeatherDescription(
+                          _localizedWeatherDescription(
                             _weather!['weather_code'],
+                            l10n,
                           ),
                         ),
-                        Text(_locationName),
+                        Text(
+                          _locationName == 'Current location'
+                              ? l10n.currentLocation
+                              : _locationName,
+                        ),
                       ],
                     ),
                   ),
@@ -154,29 +198,26 @@ class _WeatherCardState extends State<WeatherCard> {
               const SizedBox(height: 15),
               const Divider(),
               Text(
-                'Feels like: '
+                '${l10n.feelsLike}: '
                     '${_weather!['apparent_temperature']}°C',
               ),
               const SizedBox(height: 5),
               Text(
-                'Wind speed: '
+                '${l10n.windSpeed}: '
                     '${_weather!['wind_speed_10m']} km/h',
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Weather data: Open-Meteo',
-                style: TextStyle(fontSize: 11),
+              Text(
+                l10n.weatherData,
+                style: const TextStyle(fontSize: 11),
               ),
             ] else ...[
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.cloud_outlined, size: 45),
-                  SizedBox(width: 15),
+                  const Icon(Icons.cloud_outlined, size: 45),
+                  const SizedBox(width: 15),
                   Expanded(
-                    child: Text(
-                      'Get live weather based on '
-                          'your current location.',
-                    ),
+                    child: Text(l10n.weatherDescription),
                   ),
                 ],
               ),
@@ -185,17 +226,16 @@ class _WeatherCardState extends State<WeatherCard> {
             if (_error != null) ...[
               const SizedBox(height: 12),
               Text(
-                _error!,
+                _localizedError(_error!, l10n),
                 style: TextStyle(color: colors.error),
               ),
             ],
 
             const SizedBox(height: 15),
 
-            const Text(
-              'Your location is sent to Open-Meteo '
-                  'to retrieve local weather.',
-              style: TextStyle(fontSize: 11),
+            Text(
+              l10n.weatherPrivacy,
+              style: const TextStyle(fontSize: 11),
             ),
 
             const SizedBox(height: 10),
@@ -207,8 +247,8 @@ class _WeatherCardState extends State<WeatherCard> {
                 icon: const Icon(Icons.my_location),
                 label: Text(
                   _weather == null
-                      ? 'Use My Location'
-                      : 'Refresh Weather',
+                      ? l10n.useMyLocation
+                      : l10n.refreshWeather,
                 ),
               ),
             ),

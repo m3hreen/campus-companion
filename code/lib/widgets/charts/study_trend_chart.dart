@@ -2,6 +2,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../models/study_session.dart';
+import '../../l10n/app_localizations.dart';
 
 class StudyTrendChart extends StatefulWidget {
   const StudyTrendChart({
@@ -19,11 +20,17 @@ class _StudyTrendChartState extends State<StudyTrendChart> {
   bool _showMonth = false;
 
   String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}';
+    final isFrench =
+        Localizations.localeOf(context).languageCode == 'fr';
+
+    return isFrench
+        ? '${date.day}/${date.month}'
+        : '${date.month}/${date.day}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
 
@@ -84,7 +91,7 @@ class _StudyTrendChartState extends State<StudyTrendChart> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Study trends',
+              l10n.studyTrends,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -93,7 +100,7 @@ class _StudyTrendChartState extends State<StudyTrendChart> {
             const SizedBox(height: 6),
 
             Text(
-              'Track how your study activity changes over time.',
+              l10n.trendDescription,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -103,14 +110,14 @@ class _StudyTrendChartState extends State<StudyTrendChart> {
 
             // Select the time period.
             SegmentedButton<bool>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: false,
-                  label: Text('Week'),
+                  label: Text(l10n.week),
                 ),
                 ButtonSegment(
                   value: true,
-                  label: Text('Month'),
+                  label: Text(l10n.month),
                 ),
               ],
               selected: {_showMonth},
@@ -131,7 +138,7 @@ class _StudyTrendChartState extends State<StudyTrendChart> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Total study time',
+                      l10n.totalStudyTime,
                       style: theme.textTheme.bodySmall,
                     ),
                     Text(
@@ -147,7 +154,7 @@ class _StudyTrendChartState extends State<StudyTrendChart> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      'Daily average',
+                      l10n.dailyAverage,
                       style: theme.textTheme.bodySmall,
                     ),
                     Text(
@@ -228,15 +235,10 @@ class _StudyTrendChartState extends State<StudyTrendChart> {
                             child: Text(
                               _showMonth
                                   ? _formatDate(dates[index])
-                                  : [
-                                'Mon',
-                                'Tue',
-                                'Wed',
-                                'Thu',
-                                'Fri',
-                                'Sat',
-                                'Sun',
-                              ][dates[index].weekday - 1],
+                                  : (Localizations.localeOf(context).languageCode == 'fr'
+                                  ? ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+                                  : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+                              )[dates[index].weekday - 1],
                               style: theme.textTheme.labelSmall,
                             ),
                           );
@@ -297,7 +299,7 @@ class _StudyTrendChartState extends State<StudyTrendChart> {
             const SizedBox(height: 12),
 
             Text(
-              'Study duration in minutes',
+              l10n.studyDurationMinutes,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),

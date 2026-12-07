@@ -6,6 +6,7 @@ import '../models/study_session.dart';
 import '../services/notification_service.dart';
 import '../utils/app_feedback.dart';
 import '../widgets/daily_goal_card.dart';
+import '../l10n/app_localizations.dart';
 
 // Times study sessions and reports saved sessions and goals to MainScreen.
 class StudyScreen extends StatefulWidget {
@@ -32,6 +33,8 @@ class StudyScreen extends StatefulWidget {
 }
 
 class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
+
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
   // --------------------------------------------------
   // TIMER STATE
   // --------------------------------------------------
@@ -72,16 +75,18 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
 
   String get _statusText {
     if (_course == null && _hasSession) {
-      return 'Choose a course to continue or save';
+      return l10n.chooseCourseToContinue;
     }
 
-    if (_finished) return 'Complete — save your session';
+    if (_finished) return l10n.sessionComplete;
 
     if (_watch.isRunning) {
-      return _stopwatchMode ? 'Stopwatch running' : 'Studying';
+      return _stopwatchMode
+          ? l10n.stopwatchRunning
+          : l10n.studying;
     }
 
-    return _hasSession ? 'Paused' : 'Ready to study';
+    return _hasSession ? l10n.paused : l10n.readyToStudy;
   }
 
   // --------------------------------------------------
@@ -340,16 +345,16 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
       final bool? discard = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(_stopwatchMode ? 'Reset stopwatch?' : 'Reset timer?'),
-          content: const Text('Unsaved study time will be discarded.'),
+          title: Text(_stopwatchMode ? l10n.resetStopwatch : 	l10n.resetTimer),
+          content: Text(l10n.discardStudyTime),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: 	Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Reset'),
+              child: Text(l10n.reset),
             ),
           ],
         ),
@@ -421,20 +426,20 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     final int? goal = await showDialog<int>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Daily study goal'),
+        title: Text(l10n.dailyStudyGoal),
         content: Form(
           key: formKey,
           child: TextFormField(
             controller: controller,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Minutes per day (1–1440)',
+            decoration: InputDecoration(
+              labelText: l10n.minutesPerDay,
             ),
             validator: (value) {
               final int? minutes = int.tryParse((value ?? '').trim());
 
               if (minutes == null || minutes < 1 || minutes > 1440) {
-                return 'Enter a whole number from 1 to 1440';
+                return l10n.invalidGoal;
               }
 
               return null;
@@ -444,7 +449,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -452,7 +457,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
 
               Navigator.pop(dialogContext, int.parse(controller.text.trim()));
             },
-            child: const Text('Save'),
+            child: Text(l10n.save),
           ),
         ],
       ),
@@ -484,13 +489,13 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
           child: TextButton.icon(
             onPressed: _editGoal,
             icon: const Icon(Icons.edit_outlined),
-            label: const Text('Edit daily goal'),
+            label: Text(l10n.editDailyGoal),
           ),
         ),
         DropdownButtonFormField<String>(
           initialValue: widget.courses.contains(_course) ? _course : null,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Study course'),
+          decoration: InputDecoration(labelText: l10n.studyCourse),
           items: [
             for (final String course in widget.courses)
               DropdownMenuItem<String>(
@@ -523,28 +528,21 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
         Center(child: Text(_statusText)),
         if (!_stopwatchMode && _completionAlertScheduled) ...[
           const SizedBox(height: 8),
-          const Text(
-            'An Android completion alert is scheduled. '
-            'Delivery may be delayed by Android.',
+          Text(
+            l10n.studyAlert,
             textAlign: TextAlign.center,
           ),
         ],
         const SizedBox(height: 16),
         _buildTimerButtons(),
         const SizedBox(height: 12),
-        const Text(
-          'Save records elapsed time, including partial sessions. '
-          'Switching tabs keeps the timer running. '
-          'Saved sessions and goals remain after restarting. '
-          'Unsaved timer progress is not restored after closing the app. '
-          'Starting a countdown may ask for notification permission.',
-        ),
+        Text(l10n.studyInstructions),
         const SizedBox(height: 24),
-        Text('Session history', style: Theme.of(context).textTheme.titleLarge),
+        Text(l10n.sessionHistory, style: Theme.of(context).textTheme.titleLarge),
         if (widget.sessions.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text('No saved sessions yet.'),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text(l10n.noSavedSessions),
           ),
 
         // Show the newest saved session first.
@@ -556,15 +554,15 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
 
   Widget _buildModePicker() {
     return SegmentedButton<bool>(
-      segments: const [
+      segments: [
         ButtonSegment<bool>(
           value: false,
-          label: Text('Timer'),
+          label: Text(l10n.timer),
           icon: Icon(Icons.timer_outlined),
         ),
         ButtonSegment<bool>(
           value: true,
-          label: Text('Stopwatch'),
+          label: 	Text(l10n.stopwatch),
           icon: Icon(Icons.timer),
         ),
       ],
@@ -583,12 +581,12 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
   Widget _buildLengthPicker() {
     return DropdownButtonFormField<int>(
       initialValue: _minutes,
-      decoration: const InputDecoration(labelText: 'Session length'),
+      decoration: InputDecoration(labelText: l10n.sessionLength),
       items: [
         for (final int minutes in _sessionLengths)
           DropdownMenuItem<int>(
             value: minutes,
-            child: Text('$minutes minutes'),
+            child: Text(	'$minutes ${l10n.minutes}'),
           ),
       ],
       onChanged: _busy || _hasSession
@@ -604,8 +602,8 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
   Widget _buildTimerButtons() {
     final bool isRunning = _watch.isRunning;
     final String startLabel = isRunning
-        ? 'Pause'
-        : (_hasSession ? 'Resume' : 'Start');
+        ? l10n.pause
+        : (_hasSession ? 	l10n.resume : 	l10n.start);
 
     return Wrap(
       alignment: WrapAlignment.center,
@@ -619,11 +617,11 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
         ),
         OutlinedButton(
           onPressed: !_busy && _elapsed > 0 && _course != null ? _save : null,
-          child: const Text('Save session'),
+          child: Text(l10n.saveSession),
         ),
         TextButton(
           onPressed: !_busy && _hasSession ? _reset : null,
-          child: const Text('Reset'),
+          child: 	Text(l10n.reset),
         ),
       ],
     );

@@ -20,6 +20,7 @@ import '../dialogs/edit_course_dialog.dart';
 import '../models/scanned_note.dart';
 import 'notes_screen.dart';
 import '../utils/note_files.dart';
+import '../l10n/app_localizations.dart';
 
 // Owns shared data, storage, navigation and assignment reminder callbacks.
 class MainScreen extends StatefulWidget {
@@ -46,15 +47,6 @@ class _MainScreenState extends State<MainScreen> {
   // --------------------------------------------------
 
   int _selectedIndex = 0;
-
-  static const List<String> _pageTitles = [
-    'Home',
-    'Academics',
-    'Study',
-    'Insights',
-    'Campus Map',
-    'Settings',
-  ];
 
   void _selectPage(int index) {
     setState(() {
@@ -927,6 +919,16 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    final pageTitles = [
+      l10n.home,
+      l10n.academics,
+      l10n.study,
+      l10n.insights,
+      l10n.campusMap,
+      l10n.settings,
+    ];
     if (_loadingAcademics) {
       return Scaffold(
         appBar: AppBar(title: const Text('Campus Companion')),
@@ -1005,7 +1007,7 @@ class _MainScreenState extends State<MainScreen> {
       ),
       appBar: AppBar(
         title: Text(
-          _pageTitles[_selectedIndex],
+          pageTitles[_selectedIndex],
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
@@ -1058,36 +1060,37 @@ class _MainScreenState extends State<MainScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _selectPage,
-        destinations: const [
+
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: l10n.home,
           ),
           NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'Academics',
+            icon: const Icon(Icons.menu_book_outlined),
+            selectedIcon: const Icon(Icons.menu_book),
+            label: l10n.academics,
           ),
           NavigationDestination(
-            icon: Icon(Icons.timer_outlined),
-            selectedIcon: Icon(Icons.timer),
-            label: 'Study',
+            icon: const Icon(Icons.timer_outlined),
+            selectedIcon: const Icon(Icons.timer),
+            label: l10n.study,
           ),
           NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart),
-            label: 'Insights',
+            icon: const Icon(Icons.bar_chart_outlined),
+            selectedIcon: const Icon(Icons.bar_chart),
+            label: l10n.insights,
           ),
           NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map),
-            label: 'Map',
+            icon: const Icon(Icons.map_outlined),
+            selectedIcon: const Icon(Icons.map),
+            label: l10n.map,
           ),
           NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings),
+            label: l10n.settings,
           ),
         ],
       ),
