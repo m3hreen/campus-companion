@@ -65,9 +65,8 @@
             "type": "int"
           }
         }
-      }
-<<<<<<< HEAD
-    },
+      },
+
     "updatingReminders": "Updating reminders…",
     "remindersDescription": "Receive Android notifications at assignment deadlines. Android may delay delivery.",
     "remindersPermissionDescription": "Enabling reminders asks for notification permission. Completed assignments do not receive deadline reminders.",
@@ -188,6 +187,3 @@
     "viewOnCampusMap": "View on Campus Map",
     "showAllLocations": "Show all locations"
 }
-=======
-    }
->>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
