@@ -409,7 +409,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}% completed'**
   String percentCompleted(int percent);
-<<<<<<< HEAD
 
   /// No description provided for @updatingReminders.
   ///
@@ -1124,8 +1123,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all locations'**
   String get showAllLocations;
-=======
->>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
 }
 
 class _AppLocalizationsDelegate

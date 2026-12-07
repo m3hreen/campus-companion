@@ -102,17 +102,15 @@ class InsightsScreen extends StatelessWidget {
     );
   }
 
-<<<<<<< HEAD
-  Widget _buildSummaryCard(
-      BuildContext context,
-      int totalSeconds,
-      int weekSeconds,
-      ) {
-    final l10n = AppLocalizations.of(context)!;
-=======
+
   // Builds a card displaying total study time, weekly study time, and saved sessions.
-  Widget _buildSummaryCard(int totalSeconds, int weekSeconds) {
->>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
+  Widget _buildSummaryCard(
+    BuildContext context,
+    int totalSeconds,
+    int weekSeconds,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Card(
       child: Column(
         children: [

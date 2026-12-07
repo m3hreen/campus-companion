@@ -1,8 +1,8 @@
-// Drawer navigation shares the same selected index as the bottom bar.
+
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
-// Displays the app navigation drawer and provides access to dark mode.
+// Drawer navigation shares the same selected index as the bottom bar.
 class AppDrawer extends StatelessWidget {
   // Creates the drawer with the current page and dark mode settings.
   const AppDrawer({
@@ -25,18 +25,14 @@ class AppDrawer extends StatelessWidget {
   // Callback used when the user changes the dark mode setting.
   final ValueChanged<bool> onDarkModeChanged;
 
-<<<<<<< HEAD
-=======
-  // Page titles displayed in the drawer, in navigation order.
-  static const List<String> _titles = [
-    'Home', 'Academics', 'Study', 'Insights', 'Campus Map', 'Settings',
-  ];
-
-  // Icons corresponding to each page title.
->>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
+  // Icons corresponding to each page.
   static const List<IconData> _icons = [
-    Icons.home_outlined, Icons.menu_book_outlined, Icons.timer_outlined,
-    Icons.bar_chart, Icons.map_outlined, Icons.settings_outlined,
+    Icons.home_outlined,
+    Icons.menu_book_outlined,
+    Icons.timer_outlined,
+    Icons.bar_chart,
+    Icons.map_outlined,
+    Icons.settings_outlined,
   ];
 
   // Builds the drawer with navigation options and the dark mode switch.
@@ -52,6 +48,7 @@ class AppDrawer extends StatelessWidget {
       l10n.campusMap,
       l10n.settings,
     ];
+
     return Drawer(
       child: SafeArea(
         child: ListView(
@@ -61,7 +58,9 @@ class AppDrawer extends StatelessWidget {
             // Displays the app name, icon, and introductory text.
             DrawerHeader(
               // Uses the theme's primary container color for the header.
-              decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -76,23 +75,15 @@ class AppDrawer extends StatelessWidget {
                 ],
               ),
             ),
-<<<<<<< HEAD
-            for (int index = 0; index < titles.length; index++)
-=======
 
             // Generates one navigation item for each page.
-            for (int index = 0; index < _titles.length; index++)
->>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
+            for (int index = 0; index < titles.length; index++)
               ListTile(
                 // Displays the icon and title associated with the current index.
                 leading: Icon(_icons[index]),
-<<<<<<< HEAD
                 title: Text(titles[index]),
-=======
-                title: Text(_titles[index]),
 
-                // Highlights the navigation item for the currently selected page.
->>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
+                // Highlights the currently selected page.
                 selected: selectedIndex == index,
 
                 // Handles navigation when the user taps a page.
@@ -103,19 +94,15 @@ class AppDrawer extends StatelessWidget {
                 },
               ),
 
-            // Separates the navigation items from the dark mode setting.
+            // Separates navigation items from the dark mode setting.
             const Divider(),
 
             // Allows the user to turn dark mode on or off.
             SwitchListTile(
               secondary: const Icon(Icons.dark_mode_outlined),
-<<<<<<< HEAD
               title: Text(l10n.darkMode),
-=======
-              title: const Text('Dark mode'),
 
               // Shows the current dark mode setting.
->>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
               value: darkMode,
 
               // Notifies the parent when the switch is changed.

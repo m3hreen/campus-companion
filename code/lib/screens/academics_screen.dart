@@ -88,11 +88,12 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
   // ASSIGNMENT LIST CARD
   // --------------------------------------------------
 
-<<<<<<< HEAD
+
+  // Translates assignment priority values using the selected app language.
   String _localizedPriority(
-      String priority,
-      AppLocalizations l10n,
-      ) {
+    String priority,
+    AppLocalizations l10n,
+  ) {
     switch (priority.toLowerCase()) {
       case 'low':
         return l10n.low;
@@ -105,9 +106,8 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
     }
   }
 
-=======
   // Builds a card showing an assignment's details and available actions.
->>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
+
   Widget _buildAssignmentCard(BuildContext context, Assignment assignment) {
     final l10n = AppLocalizations.of(context)!;
     final DateTime dueDate = assignment.dueDate;

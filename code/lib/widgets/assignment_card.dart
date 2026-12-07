@@ -6,7 +6,6 @@ import '../l10n/app_localizations.dart';
 
 // A reusable card that displays assignment details and completion status.
 class AssignmentCard extends StatelessWidget {
-
   // The assignment whose information should appear in the card.
   final Assignment assignment;
 
@@ -27,12 +26,9 @@ class AssignmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-<<<<<<< HEAD
     final l10n = AppLocalizations.of(context)!;
-=======
 
     // Build the assignment card using the app's current theme.
->>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
     return Card(
       elevation: 0,
       color: Theme.of(context).colorScheme.surface,
@@ -46,7 +42,6 @@ class AssignmentCard extends StatelessWidget {
         // Arrange the checkbox and assignment information horizontally.
         child: Row(
           children: [
-
             // Allow the user to mark the assignment as completed or incomplete.
             Checkbox(
               value: assignment.isCompleted,
@@ -59,10 +54,8 @@ class AssignmentCard extends StatelessWidget {
             // Use the remaining space to display the assignment details.
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   // Display the assignment title and strike it through when completed.
                   Text(
                     assignment.title,
@@ -90,7 +83,6 @@ class AssignmentCard extends StatelessWidget {
                   // Display the assignment's due date with a calendar icon.
                   Row(
                     children: [
-
                       Icon(
                         Icons.calendar_today,
                         size: 13,

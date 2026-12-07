@@ -49,25 +49,12 @@ class _MainScreenState extends State<MainScreen> {
 
   int _selectedIndex = 0;
 
-<<<<<<< HEAD
-=======
-  static const List<String> _pageTitles = [
-    'Home',
-    'Academics',
-    'Study',
-    'Insights',
-    'Campus Map',
-    'Settings',
-  ];
-
   // Updates the selected page when the user changes navigation tabs.
->>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
   void _selectPage(int index) {
     setState(() {
       _selectedIndex = index;
     });
   }
-
   // --------------------------------------------------
   // SHARED DATA
   // --------------------------------------------------
