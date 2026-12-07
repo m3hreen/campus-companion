@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 
 // Calculates progress from the assignments and study sessions passed in.
 class InsightsScreen extends StatelessWidget {
+  // Creates the insights screen with the assignments and study sessions.
   const InsightsScreen({
     super.key,
     required this.assignments,
@@ -18,6 +19,7 @@ class InsightsScreen extends StatelessWidget {
   final List<Assignment> assignments;
   final List<StudySession> sessions;
 
+  // Builds the insights screen and calculates the user's study progress.
   @override
   Widget build(BuildContext context) {
     final DateTime now = DateTime.now();
@@ -100,12 +102,17 @@ class InsightsScreen extends StatelessWidget {
     );
   }
 
+<<<<<<< HEAD
   Widget _buildSummaryCard(
       BuildContext context,
       int totalSeconds,
       int weekSeconds,
       ) {
     final l10n = AppLocalizations.of(context)!;
+=======
+  // Builds a card displaying total study time, weekly study time, and saved sessions.
+  Widget _buildSummaryCard(int totalSeconds, int weekSeconds) {
+>>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
     return Card(
       child: Column(
         children: [
@@ -129,6 +136,7 @@ class InsightsScreen extends StatelessWidget {
     );
   }
 
+  // Builds a card showing completed, remaining, and overdue assignments.
   Widget _buildAssignmentCard(
     BuildContext context,
     int completed,
@@ -160,6 +168,7 @@ class InsightsScreen extends StatelessWidget {
     );
   }
 
+  // Calculates and displays the total study time for each course.
   Widget _buildCourseCard(BuildContext context, int totalSeconds) {
     // Each course name points to its total number of study seconds.
     final Map<String, int> secondsByCourse = {};
@@ -191,6 +200,7 @@ class InsightsScreen extends StatelessWidget {
     );
   }
 
+  // Builds a progress bar showing a course's share of total study time.
   Widget _buildCourseBar(
     BuildContext context,
     MapEntry<String, int> course,
@@ -208,6 +218,7 @@ class InsightsScreen extends StatelessWidget {
     );
   }
 
+  // Converts study time from seconds into minutes and remaining seconds.
   String _formatDuration(int seconds) {
     // Divide by 60 for whole minutes, then show the leftover seconds.
     final int minutes = seconds ~/ 60;
@@ -215,6 +226,7 @@ class InsightsScreen extends StatelessWidget {
     return '$minutes min $remainingSeconds sec';
   }
 
+  // Builds a section heading using the screen's theme.
   Widget _buildHeading(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.only(top: 24, bottom: 12),
@@ -222,6 +234,7 @@ class InsightsScreen extends StatelessWidget {
     );
   }
 
+  // Builds a labeled progress bar with its corresponding value and percentage.
   Widget _buildBar(
     BuildContext context,
     String label,

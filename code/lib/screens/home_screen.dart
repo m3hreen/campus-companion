@@ -6,7 +6,6 @@ import '../widgets/daily_goal_card.dart';
 import '../widgets/quick_action_card.dart';
 import '../widgets/section_title.dart';
 import '../widgets/weather_card.dart';
-import '../l10n/app_localizations.dart';
 
 
 // Shows the study goal and assignments that MainScreen passes in.
@@ -32,6 +31,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenStudy;
   final ValueChanged<Assignment> onToggleAssignment;
 
+  // Builds the home dashboard with study goals, quick actions and assignment progress.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -131,6 +131,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  // Builds the assignment progress card using the completed and total assignment counts.
   Widget _buildProgressCard(
       AppLocalizations l10n,
       ColorScheme colors,

@@ -16,25 +16,34 @@ class CampusCompanionApp extends StatefulWidget {
   State<CampusCompanionApp> createState() => _CampusCompanionAppState();
 }
 
+// Manages app-wide preferences, including the theme, language and startup screen.
 class _CampusCompanionAppState extends State<CampusCompanionApp> {
   // --------------------------------------------------
   // APP STATE
   // --------------------------------------------------
+
+  // Keys used to store and retrieve saved preferences.
   static const String _languageKey = 'campus_language';
-  Locale _locale = const Locale('en');
   static const String _darkModeKey = 'campus_dark_mode';
 
+  // The currently selected language and appearance settings.
+  Locale _locale = const Locale('en');
   bool _darkMode = false;
+
+  // Tracks whether the user has entered the app and whether preferences are loading.
   bool _hasBegun = false;
   bool _loadingTheme = true;
+
+  // Tracks preference loading and saving errors so the app can offer a retry.
   bool _themeLoadFailed = false;
   bool _themeSaveFailed = false;
 
-  // setting language preferences
+  // Updates the selected language and saves the preference for future launches.
   Future<void> _setLocale(Locale locale) async {
     setState(() {
       _locale = locale;
     });
+
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
@@ -47,11 +56,14 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
   }
 
   // Keep rapid theme changes in the order they were made.
+  // Queues preference saves so an older selection cannot overwrite a newer one.
   Future<void> _pendingThemeSave = Future<void>.value();
 
   @override
   void initState() {
     super.initState();
+
+    // Restore saved preferences when the app first starts.
     _loadTheme();
   }
 
@@ -59,13 +71,15 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
   // RESTORE THEME AND CHECK HOW THE APP WAS OPENED
   // --------------------------------------------------
 
-
+  // Loads the saved theme and language, then checks whether a notification opened the app.
   Future<void> _loadTheme() async {
+    // Show the loading screen while preferences are being retrieved.
     setState(() {
       _loadingTheme = true;
       _themeLoadFailed = false;
     });
 
+    // Hold the saved values until both preferences have been retrieved.
     late final bool savedDarkMode;
     late final String savedLanguage;
 
@@ -73,9 +87,11 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
       final SharedPreferences prefs =
         await SharedPreferences.getInstance();
 
+      // Use default settings if the user has not saved preferences yet.
       savedDarkMode = prefs.getBool(_darkModeKey) ?? false;
       savedLanguage = prefs.getString(_languageKey) ?? 'en';
     } catch (_) {
+      // Avoid updating the widget if it has been removed from the widget tree.
       if (!mounted) return;
 
       setState(() {
@@ -88,6 +104,7 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
 
     if (!mounted) return;
 
+    // Check whether the app was launched by tapping an assignment notification.
     int? launchAssignmentId;
 
     try {
@@ -99,6 +116,7 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
 
     if (!mounted) return;
 
+    // Apply the restored preferences and choose whether to skip the welcome screen.
     setState(() {
       _darkMode = savedDarkMode;
       _locale = Locale(savedLanguage);
@@ -116,6 +134,7 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
   // APPLY AND SAVE DARK MODE
   // --------------------------------------------------
 
+  // Updates the app's appearance immediately and starts saving the new preference.
   void _setDarkMode(bool value) {
     setState(() {
       _darkMode = value;
@@ -124,28 +143,33 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
     _saveTheme();
   }
 
+  // Saves the current dark mode setting and tracks whether the save succeeds.
   void _saveTheme() {
     // Capture this choice before another switch change occurs.
     final bool value = _darkMode;
 
+    // Add this save to the queue so preference updates happen in order.
     _pendingThemeSave = _pendingThemeSave.then((_) async {
       try {
         final SharedPreferences prefs = await SharedPreferences.getInstance();
 
         final bool saved = await prefs.setBool(_darkModeKey, value);
 
+        // Treat an unsuccessful save as an error so the retry message can appear.
         if (!saved) {
           throw StateError('Theme could not be saved');
         }
 
         if (!mounted) return;
 
+        // Clear the error message after a successful save.
         setState(() {
           _themeSaveFailed = false;
         });
       } catch (_) {
         if (!mounted) return;
 
+        // Keep track of the failure so the user can retry saving the preference.
         setState(() {
           _themeSaveFailed = true;
         });
@@ -157,6 +181,7 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
   // WELCOME SCREEN
   // --------------------------------------------------
 
+  // Marks the welcome screen as completed and allows the user to enter the app.
   void _begin() {
     setState(() {
       _hasBegun = true;
@@ -167,16 +192,23 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
   // SHARED THEME
   // --------------------------------------------------
 
+  // Builds the shared light or dark theme used across the application.
   ThemeData _buildTheme(Brightness brightness) {
     return ThemeData(
       useMaterial3: true,
+
+      // Generate a consistent colour scheme based on the app's teal colour.
       colorScheme: ColorScheme.fromSeed(
         seedColor: const Color(0xFF397D78),
         brightness: brightness,
       ),
+
+      // Use a different background colour depending on the selected appearance.
       scaffoldBackgroundColor: brightness == Brightness.light
           ? const Color(0xFFF7F8F7)
           : const Color(0xFF121817),
+
+      // Keep app bars visually consistent across screens.
       appBarTheme: const AppBarTheme(elevation: 0, centerTitle: false),
 
       // Use consistent shapes and spacing throughout the app.
@@ -187,6 +219,8 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
           vertical: 16,
         ),
       ),
+
+      // Apply the same padding and rounded corners to filled buttons.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -195,6 +229,8 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
           ),
         ),
       ),
+
+      // Define the default appearance of cards throughout the app.
       cardTheme: CardThemeData(
         elevation: 0,
         margin: const EdgeInsets.symmetric(vertical: 6),
@@ -212,24 +248,34 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Campus Companion',
+
+      // Provide both themes and switch between them using the saved preference.
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),
       themeMode: _darkMode ? ThemeMode.dark : ThemeMode.light,
+
+      // Apply the currently selected language to the application.
       locale: _locale,
+
+      // List the languages supported by the app.
       supportedLocales: const [
         Locale('en'),
         Locale('fr'),
       ],
+
+      // Register localization delegates for app text and Flutter widgets.
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+
       // Keep failed theme saves visible until a retry succeeds.
       builder: (context, child) {
         return Column(
           children: [
+            // Display a warning with a retry option if saving the theme fails.
             if (_themeSaveFailed)
               Material(
                 color: Theme.of(context).colorScheme.errorContainer,
@@ -251,6 +297,8 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
                   ),
                 ),
               ),
+
+            // Allow the selected screen to occupy the remaining available space.
             Expanded(child: child ?? const SizedBox.shrink()),
           ],
         );
@@ -260,6 +308,7 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
       home: _loadingTheme
           ? Scaffold(
               body: Center(
+                // Show a retry option if preferences could not be loaded.
                 child: _themeLoadFailed
                     ? Padding(
                         padding: const EdgeInsets.all(24),
@@ -278,11 +327,14 @@ class _CampusCompanionAppState extends State<CampusCompanionApp> {
                           ],
                         ),
                       )
+                    // Show a loading indicator while preferences are being restored.
                     : const CircularProgressIndicator(),
               ),
             )
+          // Open the main screen if the user has already begun or entered through a notification.
           : _hasBegun
           ? MainScreen(darkMode: _darkMode, onDarkModeChanged: _setDarkMode, locale: _locale, onLocaleChanged: _setLocale,)
+          // Otherwise, show the welcome screen before entering the app.
           : WelcomeScreen(onBegin: _begin),
     );
   }

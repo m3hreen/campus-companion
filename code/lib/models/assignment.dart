@@ -1,5 +1,6 @@
 // Stores one assignment and converts it to/from saved JSON.
 class Assignment {
+  // Creates an assignment and generates an ID if one is not provided.
   Assignment({
     int? id,
     required this.title,
@@ -31,6 +32,7 @@ class Assignment {
   // Changes when the user checks or unchecks the assignment.
   bool isCompleted;
 
+  // Converts the assignment into a map that can be saved as JSON.
   // Include the ID so it remains the same after restarting the app.
   Map<String, dynamic> toJson() {
     return {
@@ -44,6 +46,7 @@ class Assignment {
     };
   }
 
+  // Creates an Assignment object from a saved JSON map.
   factory Assignment.fromJson(Map<String, dynamic> json) {
     return Assignment(
       // Older saved assignments have no ID yet.

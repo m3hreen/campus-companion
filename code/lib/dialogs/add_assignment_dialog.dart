@@ -4,6 +4,7 @@ import '../models/assignment.dart';
 import '../l10n/app_localizations.dart';
 // Use the same form to add a new assignment or edit an existing one.
 class AddAssignmentDialog extends StatefulWidget {
+  // Creates the assignment dialog with the available courses and optional existing assignment.
   const AddAssignmentDialog({
     super.key,
     required this.courses,
@@ -13,6 +14,7 @@ class AddAssignmentDialog extends StatefulWidget {
   final List<String> courses;
   final Assignment? assignment;
 
+  // Creates the state object that manages the assignment form.
   @override
   State<AddAssignmentDialog> createState() => _AddAssignmentDialogState();
 }
@@ -26,6 +28,7 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
   String? _course;
   late String _priority;
 
+  // Initializes the form fields using existing assignment details or default values.
   @override
   void initState() {
     super.initState();
@@ -40,6 +43,7 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
     _priority = existing?.priority ?? 'Medium';
   }
 
+  // Returns the localized label for the selected priority.
   String _priorityLabel(String priority, AppLocalizations l10n,) {
     switch (priority) {
       case 'Low':
@@ -53,6 +57,7 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
     }
   }
 
+  // Releases the text controllers when the dialog is disposed.
   @override
   void dispose() {
     // Release the text controllers when the dialog closes.
@@ -60,6 +65,8 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
     _description.dispose();
     super.dispose();
   }
+
+  // Opens a date picker and updates the assignment deadline's date.
   Future<void> _pickDate() async {
     final DateTime now = DateTime.now();
     final DateTime defaultLastDate =
@@ -99,6 +106,7 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
     });
   }
 
+  // Opens a time picker and updates the assignment deadline's time.
   Future<void> _pickTime() async {
     final TimeOfDay? time = await showTimePicker(
       context: context,
@@ -119,6 +127,7 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
     });
   }
 
+  // Validates the form, creates the assignment and returns it to the calling screen.
   void _save() {
     // The form needs both a title and a course before it can be saved.
     if (!_formKey.currentState!.validate()) return;
@@ -138,6 +147,7 @@ class _AddAssignmentDialogState extends State<AddAssignmentDialog> {
     Navigator.pop(context, assignment);
   }
 
+  // Builds the assignment form and its save and cancel actions.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

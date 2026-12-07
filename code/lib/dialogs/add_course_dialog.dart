@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 // Lets the user add a course by entering its code and name.
 class AddCourseDialog extends StatefulWidget {
+  // Creates the course dialog with the existing courses for duplicate checking.
   const AddCourseDialog({
     super.key,
     required this.courses,
@@ -10,6 +11,7 @@ class AddCourseDialog extends StatefulWidget {
   // Use the existing courses to check for duplicate codes.
   final List<String> courses;
 
+  // Creates the state object responsible for managing the course dialog.
   @override
   State<AddCourseDialog> createState() => _AddCourseDialogState();
 }
@@ -19,6 +21,7 @@ class _AddCourseDialogState extends State<AddCourseDialog> {
   final TextEditingController _codeController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
 
+  // Releases the text controllers when the dialog is disposed.
   @override
   void dispose() {
     _codeController.dispose();
@@ -26,6 +29,7 @@ class _AddCourseDialogState extends State<AddCourseDialog> {
     super.dispose();
   }
 
+  // Validates the course code and checks whether it already exists.
   String? _validateCode(String? value) {
     // Ignore spaces and letter case when comparing course codes.
     final String code = (value ?? '').trim().toUpperCase().replaceAll(' ', '');
@@ -43,6 +47,7 @@ class _AddCourseDialogState extends State<AddCourseDialog> {
     return alreadyExists ? 'This course code already exists' : null;
   }
 
+  // Validates the form and returns the formatted course label to the calling screen.
   void _save() {
     // Keep the dialog open if either field has an error.
     if (!_formKey.currentState!.validate()) return;
@@ -54,6 +59,7 @@ class _AddCourseDialogState extends State<AddCourseDialog> {
     Navigator.pop(context, '$code - $name');
   }
 
+  // Builds the course form with code and name fields and save and cancel actions.
   @override
   Widget build(BuildContext context) {
     return AlertDialog(

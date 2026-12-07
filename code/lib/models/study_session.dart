@@ -1,5 +1,6 @@
 // Stores the details of one saved study session.
 class StudySession {
+  // Creates a study session with its course, duration, and completion date.
   const StudySession({
     required this.course,
     required this.seconds,

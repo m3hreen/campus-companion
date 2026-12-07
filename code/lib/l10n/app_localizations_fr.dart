@@ -172,6 +172,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String percentCompleted(int percent) {
     return '$percent % terminé';
   }
+<<<<<<< HEAD
 
   @override
   String get updatingReminders => 'Mise à jour des rappels…';
@@ -550,4 +551,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get showAllLocations => 'Afficher tous les lieux';
+=======
+>>>>>>> 250505917ead3b31cb8f5788713013ec50930ece
 }

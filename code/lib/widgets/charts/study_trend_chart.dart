@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import '../../models/study_session.dart';
 import '../../l10n/app_localizations.dart';
 
+// Displays a line chart showing daily study activity over a week or month.
 class StudyTrendChart extends StatefulWidget {
+  // Creates the chart with the saved study sessions to display.
   const StudyTrendChart({
     super.key,
     required this.sessions,
@@ -12,6 +14,7 @@ class StudyTrendChart extends StatefulWidget {
 
   final List<StudySession> sessions;
 
+  // Creates the State object that manages the selected chart period.
   @override
   State<StudyTrendChart> createState() => _StudyTrendChartState();
 }
@@ -19,6 +22,7 @@ class StudyTrendChart extends StatefulWidget {
 class _StudyTrendChartState extends State<StudyTrendChart> {
   bool _showMonth = false;
 
+  // Formats a date as month/day for chart labels and tooltips.
   String _formatDate(DateTime date) {
     final isFrench =
         Localizations.localeOf(context).languageCode == 'fr';
@@ -28,6 +32,7 @@ class _StudyTrendChartState extends State<StudyTrendChart> {
         : '${date.month}/${date.day}';
   }
 
+  // Builds the study trends chart, time period selector, and summary statistics.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

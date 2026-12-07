@@ -11,6 +11,7 @@ import '../dialogs/edit_note_dialog.dart';
 
 // Shows all scanned notes with search, course filters and list/grid views.
 class NotesScreen extends StatefulWidget {
+  // Creates the notes screen with its courses, notes, and note management callbacks.
   const NotesScreen({
     super.key,
     required this.courses,
@@ -28,6 +29,7 @@ class NotesScreen extends StatefulWidget {
   final ValueChanged<ScannedNote> onDeleteNote;
   final ValueChanged<ScannedNote> onUpdateNote;
 
+  // Creates the state object for the notes screen.
   @override
   State<NotesScreen> createState() => _NotesScreenState();
 }
@@ -48,18 +50,21 @@ class _NotesScreenState extends State<NotesScreen> {
   // The folder holding the PDFs and thumbnails. Null until it is loaded.
   String? _folder;
 
+  // Initializes the screen and loads the folder containing the note files.
   @override
   void initState() {
     super.initState();
     _loadFolder();
   }
 
+  // Releases the search controller when the screen is disposed.
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
 
+  // Retrieves the folder path where PDFs and thumbnails are stored.
   Future<void> _loadFolder() async {
     final String folder = await notesFolderPath();
 
@@ -74,6 +79,7 @@ class _NotesScreenState extends State<NotesScreen> {
   // FILTERING
   // --------------------------------------------------
 
+  // Filters notes by the selected course and search query, then sorts by date.
   List<ScannedNote> _getVisibleNotes() {
     final String query = _searchController.text.trim().toLowerCase();
 
@@ -102,7 +108,7 @@ class _NotesScreenState extends State<NotesScreen> {
   // ACTIONS
   // --------------------------------------------------
 
-  // Opens the scanner and adds the note it returns.
+  // Opens the scanner and adds the note returned by the scanner screen.
   Future<void> _scan() async {
     // A note needs a course, so stop if there are none.
     if (widget.courses.isEmpty) {
@@ -126,7 +132,7 @@ class _NotesScreenState extends State<NotesScreen> {
     showAppFeedback(context, 'Note saved');
   }
 
-  // Opens the PDF in a viewer where it can also be shared or printed.
+  // Opens a selected note's PDF in a viewer where it can be shared or printed.
   void _openNote(ScannedNote note) {
     final String folder = _folder ?? '';
 
@@ -140,7 +146,8 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
- Future<void> _deleteNote(ScannedNote note) async {
+  // Confirms deletion, removes a note, and provides an option to undo.
+  Future<void> _deleteNote(ScannedNote note) async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -186,7 +193,7 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
-  // Renames a note. Notes are final, so a copy with the new title is sent.
+  // Renames a note by creating a copy with the updated title.
   Future<void> _renameNote(ScannedNote note) async {
     final String? newTitle = await showDialog<String>(
       context: context,
@@ -219,7 +226,7 @@ class _NotesScreenState extends State<NotesScreen> {
   // NOTE TILE (USED BY BOTH LIST AND GRID)
   // --------------------------------------------------
 
-  // The small picture of the note's first page.
+  // Builds the thumbnail image for a note or a fallback PDF icon if missing.
   Widget _buildThumbnail(ScannedNote note) {
     return Image.file(
       File('${_folder ?? ''}/${note.thumbFileName}'),
@@ -235,7 +242,7 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
-  // The Rename and Delete buttons, used by both the list and the grid.
+  // Builds the Rename and Delete buttons used by both list and grid layouts.
   Widget _buildNoteActions(ScannedNote note) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -254,6 +261,7 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
+  // Builds a note tile using either the list layout or the grid layout.
   Widget _buildNoteTile(ScannedNote note, {required bool grid}) {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final DateTime date = note.createdAt;
@@ -345,6 +353,7 @@ class _NotesScreenState extends State<NotesScreen> {
   // BUILD NOTES SCREEN
   // --------------------------------------------------
 
+  // Builds the notes screen, including search, filters, view options, and results.
   @override
   Widget build(BuildContext context) {
     // Wait until the storage folder is known, so thumbnails can load.
@@ -510,11 +519,13 @@ class _NotesScreenState extends State<NotesScreen> {
 
 // Shows one note's PDF. The viewer also has share and print buttons.
 class _NoteViewerScreen extends StatelessWidget {
+  // Creates the PDF viewer with the selected note and its saved file.
   const _NoteViewerScreen({required this.note, required this.file});
 
   final ScannedNote note;
   final File file;
 
+  // Builds the PDF viewer with options to share or print the document.
   @override
   Widget build(BuildContext context) {
     return Scaffold(

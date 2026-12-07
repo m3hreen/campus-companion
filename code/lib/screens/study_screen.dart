@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 
 // Times study sessions and reports saved sessions and goals to MainScreen.
 class StudyScreen extends StatefulWidget {
+  // Creates the study screen with the user's courses, sessions and daily goal settings.
   const StudyScreen({
     super.key,
     required this.courses,
@@ -28,6 +29,7 @@ class StudyScreen extends StatefulWidget {
   final ValueChanged<StudySession> onSaveSession;
   final ValueChanged<int> onGoalChanged;
 
+  // Creates the state object responsible for managing the study screen.
   @override
   State<StudyScreen> createState() => _StudyScreenState();
 }
@@ -55,8 +57,10 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
   bool _permissionAsked = false;
   bool _completionAlertScheduled = false;
 
+  // Returns the total elapsed study time in seconds.
   int get _elapsed => _watch.elapsed.inSeconds;
 
+  // Calculates the remaining countdown time in seconds.
   int get _remaining {
     final int targetSeconds = _minutes * 60;
     return (targetSeconds - _elapsed).clamp(0, targetSeconds).toInt();
@@ -65,6 +69,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
   // A paused session still counts as started.
   bool get _hasSession => _watch.isRunning || _watch.elapsedMicroseconds > 0;
 
+  // Formats the elapsed or remaining time for display.
   String get _displayTime {
     final int seconds = _stopwatchMode ? _elapsed : _remaining;
     final String minutesText = (seconds ~/ 60).toString().padLeft(2, '0');
@@ -73,6 +78,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     return '$minutesText:$secondsText';
   }
 
+  // Determines the status message displayed for the current study session.
   String get _statusText {
     if (_course == null && _hasSession) {
       return l10n.chooseCourseToContinue;
@@ -93,12 +99,14 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
   // LIFECYCLE
   // --------------------------------------------------
 
+  // Initializes the screen and registers it as an app lifecycle observer.
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
   }
 
+  // Refreshes the timer when the app returns to the foreground.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Refresh immediately after returning from the background.
@@ -107,6 +115,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     }
   }
 
+  // Checks whether updated course information invalidates the selected course.
   @override
   void didUpdateWidget(covariant StudyScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -123,6 +132,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     }
   }
 
+  // Removes lifecycle observation and stops the timer when the screen is disposed.
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -138,6 +148,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
   // COUNTDOWN DISPLAY AND COMPLETION
   // --------------------------------------------------
 
+  // Starts the periodic timer used to refresh the displayed clock.
   void _startTicker() {
     _ticker?.cancel();
 
@@ -147,6 +158,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     );
   }
 
+  // Updates the displayed time and handles countdown completion.
   void _refreshClock() {
     if (!mounted) return;
 
@@ -171,6 +183,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
   // START AND RESUME
   // --------------------------------------------------
 
+  // Starts or resumes the study timer and schedules a completion notification when permitted.
   Future<void> _start() async {
     if (_busy || _finished) return;
 
@@ -276,6 +289,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
   // PAUSE AND CANCEL ALERTS
   // --------------------------------------------------
 
+  // Cancels the currently scheduled study completion notification.
   Future<void> _cancelCompletionAlert() async {
     try {
       await _notifications.cancelStudyCompletion();
@@ -290,6 +304,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     }
   }
 
+  // Pauses the timer and cancels its scheduled completion notification.
   Future<void> _pause() async {
     if (_busy) return;
 
@@ -312,6 +327,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     }
   }
 
+  // Clears the current timer after cancelling its completion notification.
   // Clear elapsed time only after cancelling the previous countdown alert.
   Future<void> _clear() async {
     _ticker?.cancel();
@@ -334,6 +350,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
   // RESET AND SAVE
   // --------------------------------------------------
 
+  // Confirms whether the user wants to discard the current study session.
   Future<void> _reset() async {
     if (_busy || !_hasSession) return;
 
@@ -375,6 +392,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     }
   }
 
+  // Saves the elapsed study time as a session and sends it to MainScreen.
   Future<void> _save() async {
     if (_busy) return;
 
@@ -417,6 +435,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
   // DAILY GOAL
   // --------------------------------------------------
 
+  // Opens a dialog for editing and validating the daily study goal.
   Future<void> _editGoal() async {
     final TextEditingController controller = TextEditingController(
       text: '${widget.goalMinutes}',
@@ -475,6 +494,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
   // BUILD STUDY SCREEN
   // --------------------------------------------------
 
+  // Builds the study screen, including the daily goal, timer and session history.
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -552,6 +572,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     );
   }
 
+  // Builds the segmented control for switching between timer and stopwatch modes.
   Widget _buildModePicker() {
     return SegmentedButton<bool>(
       segments: [
@@ -578,6 +599,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     );
   }
 
+  // Builds the dropdown for selecting a countdown session length.
   Widget _buildLengthPicker() {
     return DropdownButtonFormField<int>(
       initialValue: _minutes,
@@ -599,6 +621,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     );
   }
 
+  // Builds the start, pause, resume, save and reset buttons.
   Widget _buildTimerButtons() {
     final bool isRunning = _watch.isRunning;
     final String startLabel = isRunning
@@ -627,6 +650,7 @@ class _StudyScreenState extends State<StudyScreen> with WidgetsBindingObserver {
     );
   }
 
+  // Builds a card displaying the details of a saved study session.
   Widget _buildSessionCard(StudySession session) {
     final DateTime date = session.completedAt;
     final int minutes = session.seconds ~/ 60;

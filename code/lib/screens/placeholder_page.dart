@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 // Shows a temporary message while a feature is still being built.
 class PlaceholderPage extends StatelessWidget {
+  // Creates the placeholder page with its icon and description.
   const PlaceholderPage({
     super.key,
     required this.icon,
@@ -12,6 +13,7 @@ class PlaceholderPage extends StatelessWidget {
   final IconData icon;
   final String description;
 
+  // Builds the centered placeholder message and icon.
   @override
   Widget build(BuildContext context) {
     return Center(
