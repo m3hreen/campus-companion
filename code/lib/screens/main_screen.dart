@@ -17,6 +17,9 @@ import 'insights_screen.dart';
 import 'settings_screen.dart';
 import 'study_screen.dart';
 import '../dialogs/edit_course_dialog.dart';
+import '../models/scanned_note.dart';
+import 'notes_screen.dart';
+import '../utils/note_files.dart';
 
 // Owns shared data, storage, navigation and assignment reminder callbacks.
 class MainScreen extends StatefulWidget {
@@ -89,6 +92,7 @@ class _MainScreenState extends State<MainScreen> {
   ];
 
   final List<StudySession> _sessions = [];
+  final List<ScannedNote> _notes = [];
   int _goalMinutes = 120;
 
   // An older Undo must not reverse a newer completion change.
@@ -169,6 +173,15 @@ class _MainScreenState extends State<MainScreen> {
             })
             .toList();
 
+        // Support older saves that do not contain notes.
+        final List<ScannedNote> notes = (data['notes'] as List? ?? [])
+            .map((item) {
+              return ScannedNote.fromJson(
+                Map<String, dynamic>.from(item as Map),
+              );
+            })
+            .toList();
+
         final int goalMinutes = data['goalMinutes'] as int? ?? 120;
         final bool remindersEnabled =
             data['remindersEnabled'] as bool? ?? false;
@@ -189,6 +202,10 @@ class _MainScreenState extends State<MainScreen> {
           ..clear()
           ..addAll(sessions);
 
+         _notes
+          ..clear()
+          ..addAll(notes);
+
         _goalMinutes = goalMinutes;
         _remindersEnabled = remindersEnabled;
       }
@@ -207,6 +224,10 @@ class _MainScreenState extends State<MainScreen> {
 
       return;
     }
+
+    // Delete the files of notes that were deleted earlier and not restored.
+    // This is why Undo can still bring a deleted note back during a session.
+    removeUnusedNoteFiles(List<ScannedNote>.of(_notes));
 
     // Save newly generated IDs for older assignments before scheduling them.
     // On a fresh installation, this also saves the sample data.
@@ -230,6 +251,7 @@ class _MainScreenState extends State<MainScreen> {
       'courses': List<String>.of(_courses),
       'assignments': assignmentData,
       'sessions': _sessions.map((session) => session.toJson()).toList(),
+      'notes': _notes.map((note) => note.toJson()).toList(),
       'goalMinutes': _goalMinutes,
       'remindersEnabled': remindersEnabled,
     });
@@ -631,6 +653,25 @@ class _MainScreenState extends State<MainScreen> {
           _completionRevisions.remove(old);
         }
       }
+
+      // Move this course's scanned notes to the new name too.
+      for (int i = 0; i < _notes.length; i++) {
+        final ScannedNote old = _notes[i];
+
+        if (old.course == course) {
+          // course is final, so create a replacement note.
+          _notes[i] = ScannedNote(
+            id: old.id,
+            title: old.title,
+            course: newName,
+            createdAt: old.createdAt,
+            pdfFileName: old.pdfFileName,
+            thumbFileName: old.thumbFileName,
+            pageCount: old.pageCount,
+            text: old.text,
+          );
+        }
+      }
     });
 
     showAppFeedback(context, 'Course updated');
@@ -748,6 +789,48 @@ class _MainScreenState extends State<MainScreen> {
     });
 
     showAppFeedback(context, 'Assignment updated');
+  }
+
+  // --------------------------------------------------
+  // SCANNED NOTES
+  // --------------------------------------------------
+
+  // Opens the notes library on a new page.
+  void _openNotes() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => NotesScreen(
+          courses: _courses,
+          notes: _notes,
+          onAddNote: _addNote,
+          onDeleteNote: _deleteNote,
+          onUpdateNote: _updateNote,
+        ),
+      ),
+    );
+  }
+
+  void _addNote(ScannedNote note) {
+    _updateAcademics(() {
+      _notes.add(note);
+    });
+  }
+
+  // Replaces a note with an updated copy (for example after renaming it).
+  void _updateNote(ScannedNote updated) {
+    // Find the note by its id, since the updated copy is a new object.
+    final int index = _notes.indexWhere((note) => note.id == updated.id);
+    if (index < 0) return;
+
+    _updateAcademics(() {
+      _notes[index] = updated;
+    });
+  }
+
+  void _deleteNote(ScannedNote note) {
+    _updateAcademics(() {
+      _notes.remove(note);
+    });
   }
 
   // --------------------------------------------------
@@ -887,6 +970,7 @@ class _MainScreenState extends State<MainScreen> {
         onAddAssignment: _addAssignment,
         onEditCourse: _editCourse,
         onDeleteCourse: _deleteCourse,
+        onOpenNotes: _openNotes,
         onEdit: _editAssignment,
         onDelete: _deleteAssignment,
         onToggle: _toggleAssignment,
