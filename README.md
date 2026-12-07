@@ -223,6 +223,8 @@ See [`pubspec.yaml`](code/pubspec.yaml) and [`pubspec.lock`](code/pubspec.lock) 
 - The notes scanner was tested on Android. Its behavior on iOS has not been verified.
 - Deleting a course does not delete its scanned notes. They remain under **All courses**.
 - Notes pages cannot be reordered after saving.
+- The language toggle feature does not update every single widget and page.
+
 
 ## Team
 
