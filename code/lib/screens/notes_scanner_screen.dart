@@ -14,11 +14,13 @@ import '../utils/note_files.dart';
 // single PDF note linked to a course. Returns the new ScannedNote
 // (or null if the user leaves without saving).
 class NotesScannerScreen extends StatefulWidget {
+  // Creates the scanner screen with the available course choices.
   const NotesScannerScreen({super.key, required this.courses});
 
   // The course choices shown when saving.
   final List<String> courses;
 
+  // Creates the state object for the notes scanner screen.
   @override
   State<NotesScannerScreen> createState() => _NotesScannerScreenState();
 }
@@ -61,6 +63,7 @@ class _NotesScannerScreenState extends State<NotesScannerScreen> {
   // The course the note will be saved under.
   String? _selectedCourse;
 
+  // Initializes the screen, selects the first course, and starts the camera.
   @override
   void initState() {
     super.initState();
@@ -71,6 +74,7 @@ class _NotesScannerScreenState extends State<NotesScannerScreen> {
     _startCamera();
   }
 
+  // Releases the camera, text recognizer, and title controller when leaving.
   @override
   void dispose() {
     // Release everything this screen was using.
@@ -84,6 +88,7 @@ class _NotesScannerScreenState extends State<NotesScannerScreen> {
   // CAMERA
   // --------------------------------------------------
 
+  // Finds an available camera, initializes it, and displays any startup errors.
   Future<void> _startCamera() async {
     try {
       final List<CameraDescription> cameras = await availableCameras();
@@ -201,6 +206,7 @@ class _NotesScannerScreenState extends State<NotesScannerScreen> {
   // CREATE THE PDF AND THE NOTE
   // --------------------------------------------------
 
+  // Creates a PDF from the captured pages and saves the associated scanned note.
   Future<void> _save() async {
     if (_pages.isEmpty || _saving) return;
 
@@ -305,6 +311,7 @@ class _NotesScannerScreenState extends State<NotesScannerScreen> {
   // BUILD: LIVE CAMERA VIEW
   // --------------------------------------------------
 
+  // Builds the live camera preview, captured page thumbnails, and camera controls.
   Widget _buildCameraView() {
     final CameraController? camera = _camera;
 
@@ -389,6 +396,7 @@ class _NotesScannerScreenState extends State<NotesScannerScreen> {
   // BUILD: ONE PAGE TILE IN THE REVIEW GRID
   // --------------------------------------------------
 
+  // Builds an individual page tile with options to reorder or remove it.
   Widget _buildPageTile(int index) {
     return Card(
       margin: EdgeInsets.zero,
@@ -442,6 +450,7 @@ class _NotesScannerScreenState extends State<NotesScannerScreen> {
   // BUILD: REVIEW VIEW (PAGES, TITLE, COURSE, SAVE)
   // --------------------------------------------------
 
+  // Builds the review screen where pages can be organized and the note saved.
   Widget _buildReviewView() {
     final TextTheme textTheme = Theme.of(context).textTheme;
 
@@ -543,6 +552,7 @@ class _NotesScannerScreenState extends State<NotesScannerScreen> {
     );
   }
 
+  // Builds the main scaffold and switches between the camera and review views.
   @override
   Widget build(BuildContext context) {
     return Scaffold(

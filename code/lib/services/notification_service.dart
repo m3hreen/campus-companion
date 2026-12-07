@@ -7,6 +7,7 @@ import '../models/assignment.dart';
 
 // Owns notification setup, permission requests and assignment reminders.
 class NotificationService {
+  // Creates a private instance so the service can only be accessed through its singleton.
   NotificationService._();
 
   // for the reminders
@@ -28,6 +29,7 @@ class NotificationService {
     '10 minutes',
   ];
 
+  // Generates a unique notification ID for each assignment reminder.
   int _notificationId(int assignmentId, int reminderIndex) {
     // Reserve eight slots: six advance reminders and one immediate reminder.
     RangeError.checkValueInInterval(reminderIndex, 0, 7);
@@ -48,6 +50,7 @@ class NotificationService {
   // MainScreen will provide the action for opening an assignment.
   void Function(int assignmentId)? onAssignmentTapped;
 
+  // Checks whether notifications are supported on the current platform.
   // Notifications are supported on Android and iOS.
   bool get isSupported =>
       !kIsWeb &&
@@ -58,6 +61,7 @@ class NotificationService {
   // INITIALIZE WITHOUT ASKING FOR PERMISSION
   // --------------------------------------------------
 
+  // Initializes the notification plugin if it has not already been initialized.
   Future<void> initialize() async {
     if (!isSupported) return;
 
@@ -72,6 +76,7 @@ class NotificationService {
     }
   }
 
+  // Sets up time zones and initializes the notification plugin.
   Future<void> _initializePlugin() async {
     tz_data.initializeTimeZones();
 
@@ -92,6 +97,7 @@ class NotificationService {
   // CHECK AND REQUEST PERMISSION
   // --------------------------------------------------
 
+  // Checks whether the user has allowed notifications on the current platform.
   Future<bool> notificationsAllowed() async {
     if (!isSupported) return false;
 
@@ -114,6 +120,7 @@ class NotificationService {
     return await android?.areNotificationsEnabled() ?? false;
   }
 
+  // Requests notification permission after the user chooses to enable reminders.
   // Call after the user chooses to enable reminders.
   Future<bool> requestPermission() async {
     if (!isSupported) return false;
@@ -160,6 +167,7 @@ class NotificationService {
   // SHOW AN ASSIGNMENT REMINDER NOW
   // --------------------------------------------------
 
+  // Displays an immediate notification for an unfinished assignment.
   // Like the bell button in the class example.
   // Permission is handled by the calling screen.
   Future<void> showAssignment(Assignment assignment) async {
@@ -182,6 +190,7 @@ class NotificationService {
   // SCHEDULE A DEADLINE REMINDER
   // --------------------------------------------------
 
+  // Schedules upcoming deadline reminders for an unfinished assignment.
   Future<void> scheduleAssignment(Assignment assignment) async {
     if (!isSupported) return;
 
@@ -230,6 +239,7 @@ class NotificationService {
   // CANCEL REMINDERS
   // --------------------------------------------------
 
+  // Cancels all scheduled reminders associated with a specific assignment.
   // Used when an assignment is completed or deleted.
   Future<void> cancelAssignment(int assignmentId) async {
     if (!isSupported) return;
@@ -242,7 +252,7 @@ class NotificationService {
     }
   }
 
-  // Cancel assignment reminders without cancelling the study countdown.
+  // Cancels assignment reminders without cancelling the study countdown.
   Future<void> cancelAll() async {
     if (!isSupported) return;
 
@@ -274,10 +284,12 @@ class NotificationService {
       await _plugin.cancel(id: id);
     }
   }
+
   // --------------------------------------------------
   // STUDY COUNTDOWN NOTIFICATIONS
   // --------------------------------------------------
 
+  // Schedules a notification to appear when a study countdown finishes.
   Future<bool> scheduleStudyCompletion({
     required String course,
     required DateTime finishAt,
@@ -321,6 +333,7 @@ class NotificationService {
     return true;
   }
 
+  // Cancels the study countdown completion notification.
   // Pause, reset and saving a partial session cancel its countdown alert.
   Future<void> cancelStudyCompletion() async {
     if (!isSupported) return;
@@ -328,10 +341,12 @@ class NotificationService {
     await initialize();
     await _plugin.cancel(id: _studyTimerId);
   }
+
   // --------------------------------------------------
   // HANDLE NOTIFICATION TAPS
   // --------------------------------------------------
 
+  // Handles a notification tap and opens the associated assignment.
   void _onTap(NotificationResponse response) {
     final int? assignmentId = int.tryParse(response.payload ?? '');
 
@@ -340,6 +355,7 @@ class NotificationService {
     onAssignmentTapped?.call(assignmentId);
   }
 
+  // Retrieves the assignment ID if a notification launched the closed app.
   // A notification that launches a closed app is checked separately.
   Future<int?> getLaunchAssignmentId() async {
     if (!isSupported) return null;

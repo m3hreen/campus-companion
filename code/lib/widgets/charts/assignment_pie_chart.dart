@@ -2,7 +2,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+// Displays assignment completion progress using a pie chart and legend.
 class AssignmentPieChart extends StatelessWidget {
+  // Creates the chart with the completed and remaining assignment counts.
   const AssignmentPieChart({
     super.key,
     required this.completed,
@@ -12,6 +14,7 @@ class AssignmentPieChart extends StatelessWidget {
   final int completed;
   final int remaining;
 
+  // Builds the pie chart, completion percentage, and assignment legend.
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -136,6 +139,7 @@ class AssignmentPieChart extends StatelessWidget {
     );
   }
 
+  // Builds a legend row showing a category, its color, and its assignment count.
   Widget _buildLegend(
       BuildContext context,
       String label,

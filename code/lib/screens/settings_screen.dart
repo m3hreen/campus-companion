@@ -3,6 +3,7 @@ import '../l10n/app_localizations.dart';
 
 // Displays settings. MainScreen and the app root own the saved values.
 class SettingsScreen extends StatelessWidget {
+  // Creates the settings screen with the current preferences and change callbacks.
   const SettingsScreen({
     super.key,
     required this.darkMode,
@@ -27,6 +28,7 @@ class SettingsScreen extends StatelessWidget {
   final ValueChanged<bool>? onRemindersChanged;
   final bool updatingReminders;
 
+  // Builds the settings screen with appearance, language, notification and storage options.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

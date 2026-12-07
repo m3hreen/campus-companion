@@ -37,6 +37,7 @@ class MainScreen extends StatefulWidget {
   final ValueChanged<Locale> onLocaleChanged;
 
   @override
+  // Creates the state object that manages the main screen.
   State<MainScreen> createState() => _MainScreenState();
 }
 
@@ -56,6 +57,7 @@ class _MainScreenState extends State<MainScreen> {
     'Settings',
   ];
 
+  // Updates the selected page when the user changes navigation tabs.
   void _selectPage(int index) {
     setState(() {
       _selectedIndex = index;
@@ -121,6 +123,7 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _pendingSave = Future<void>.value();
 
   @override
+  // Sets up notification callbacks and begins loading saved academic data.
   void initState() {
     super.initState();
 
@@ -129,6 +132,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   @override
+  // Removes the notification callback when this screen is disposed.
   void dispose() {
     _notifications.onAssignmentTapped = null;
     super.dispose();
@@ -138,6 +142,7 @@ class _MainScreenState extends State<MainScreen> {
   // RESTORE SAVED DATA
   // --------------------------------------------------
 
+  // Loads saved courses, assignments, study sessions, notes and preferences.
   Future<void> _loadAcademics() async {
     setState(() {
       _loadingAcademics = true;
@@ -237,6 +242,7 @@ class _MainScreenState extends State<MainScreen> {
   // SAVE DATA, THEN UPDATE REMINDERS
   // --------------------------------------------------
 
+  // Saves a snapshot of the academic data and synchronizes assignment reminders.
   Future<void> _saveAcademics() {
     final List<Map<String, dynamic>> assignmentData = _assignments
         .map((assignment) => assignment.toJson())
@@ -319,6 +325,7 @@ class _MainScreenState extends State<MainScreen> {
     return _pendingSave;
   }
 
+  // Applies an academic data change and persists the updated data.
   void _updateAcademics(VoidCallback change) {
     setState(change);
     _saveAcademics();
@@ -328,6 +335,7 @@ class _MainScreenState extends State<MainScreen> {
   // ENABLE OR DISABLE REMINDERS
   // --------------------------------------------------
 
+  // Enables or disables assignment reminders after checking notification permission.
   Future<void> _changeReminders(bool value) async {
     if (_updatingReminders) return;
 
@@ -395,6 +403,7 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
+  // Rebuilds scheduled reminders when relevant assignment data changes.
   Future<void> _synchronizeReminders(
     List<Assignment> assignments,
     bool enabled,
@@ -439,6 +448,7 @@ class _MainScreenState extends State<MainScreen> {
   // SHOW A REMINDER NOW — LIKE THE CLASS BELL EXAMPLE
   // --------------------------------------------------
 
+  // Shows an immediate reminder for the next incomplete assignment.
   Future<void> _showNextAssignmentReminder() async {
     try {
       if (!await _notifications.notificationsAllowed()) {
@@ -485,6 +495,7 @@ class _MainScreenState extends State<MainScreen> {
   // OPEN THE ASSIGNMENT FROM A NOTIFICATION
   // --------------------------------------------------
 
+  // Initializes notification handling and processes a notification that opened the app.
   Future<void> _prepareNotificationTaps() async {
     if (!_notifications.isSupported) return;
 
@@ -516,6 +527,7 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
+  // Finds the assignment selected by a notification and opens its details.
   void _handleNotificationTap(int assignmentId) {
     if (!mounted) return;
 
@@ -547,6 +559,7 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  // Retries saving data and preparing assignment notification handling.
   Future<void> _retryNotifications() async {
     setState(() {
       _lastReminderSignature = null;
@@ -560,6 +573,7 @@ class _MainScreenState extends State<MainScreen> {
   // STUDY SESSIONS AND GOALS
   // --------------------------------------------------
 
+  // Calculates the total number of study seconds recorded for today.
   int get _todayStudySeconds {
     final DateTime today = DateTime.now();
     int total = 0;
@@ -577,6 +591,7 @@ class _MainScreenState extends State<MainScreen> {
     return total;
   }
 
+  // Adds a completed study session to the saved study history.
   void _saveStudySession(StudySession session) {
     _updateAcademics(() {
       _sessions.add(session);
@@ -585,6 +600,7 @@ class _MainScreenState extends State<MainScreen> {
     showAppFeedback(context, 'Study session saved');
   }
 
+  // Updates the user's daily study-time goal.
   void _changeGoal(int minutes) {
     _updateAcademics(() {
       _goalMinutes = minutes;
@@ -597,6 +613,7 @@ class _MainScreenState extends State<MainScreen> {
   // COURSES AND ASSIGNMENTS
   // --------------------------------------------------
 
+  // Opens the course dialog and adds the course selected by the user.
   Future<void> _addCourse() async {
     final String? course = await showDialog<String>(
       context: context,
@@ -759,6 +776,7 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  // Opens the assignment dialog and adds the assignment returned by the user.
   Future<void> _addAssignment() async {
     // An assignment needs a course, so stop if there are none.
     if (_courses.isEmpty) {
@@ -780,6 +798,7 @@ class _MainScreenState extends State<MainScreen> {
     showAppFeedback(context, 'Assignment added successfully!');
   }
 
+  // Opens the assignment dialog and saves changes to the selected assignment.
   Future<void> _editAssignment(Assignment assignment) async {
     final Assignment? updated = await showDialog<Assignment>(
       context: context,
@@ -819,6 +838,7 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  // Adds a scanned note to the notes collection.
   void _addNote(ScannedNote note) {
     _updateAcademics(() {
       _notes.add(note);
@@ -836,6 +856,7 @@ class _MainScreenState extends State<MainScreen> {
     });
   }
 
+  // Removes the selected scanned note from the notes collection.
   void _deleteNote(ScannedNote note) {
     _updateAcademics(() {
       _notes.remove(note);
@@ -846,6 +867,7 @@ class _MainScreenState extends State<MainScreen> {
   // COMPLETE ASSIGNMENT AND UNDO
   // --------------------------------------------------
 
+  // Changes an assignment's completion status and provides an Undo action.
   void _toggleAssignment(Assignment assignment) {
     final bool wasCompleted = assignment.isCompleted;
     final int revision = (_completionRevisions[assignment] ?? 0) + 1;
@@ -881,6 +903,7 @@ class _MainScreenState extends State<MainScreen> {
   // DELETE ASSIGNMENT AND UNDO
   // --------------------------------------------------
 
+  // Confirms assignment deletion and provides an Undo action.
   Future<void> _deleteAssignment(Assignment assignment) async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
@@ -934,6 +957,7 @@ class _MainScreenState extends State<MainScreen> {
   // BUILD MAIN SCREEN
   // --------------------------------------------------
 
+  // Builds the main app layout, navigation and currently selected page.
   @override
   Widget build(BuildContext context) {
     if (_loadingAcademics) {
@@ -1111,6 +1135,7 @@ class _AssignmentDetailsScreen extends StatelessWidget {
 
   final Assignment assignment;
 
+  // Builds the details page for the assignment opened from a notification.
   @override
   Widget build(BuildContext context) {
     final DateTime due = assignment.dueDate;

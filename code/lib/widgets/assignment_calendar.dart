@@ -3,7 +3,7 @@ import 'package:table_calendar/table_calendar.dart';
 
 import '../models/assignment.dart';
 
-// Displays deadline markers and assignments for the selected date.
+// Displays a monthly calendar with deadline markers and assignments for the selected date.
 class AssignmentCalendar extends StatefulWidget {
   const AssignmentCalendar({
     super.key,
@@ -11,7 +11,10 @@ class AssignmentCalendar extends StatefulWidget {
     required this.onToggle,
   });
 
+  // Assignments currently available after the parent's filters are applied.
   final List<Assignment> assignments;
+
+  // Lets the parent handle completion changes and related updates.
   final ValueChanged<Assignment> onToggle;
 
   @override
@@ -19,15 +22,18 @@ class AssignmentCalendar extends StatefulWidget {
 }
 
 class _AssignmentCalendarState extends State<AssignmentCalendar> {
+  // Track the date selected by the user and the month currently displayed.
   DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
   DateTime _focusedDate = DateUtils.dateOnly(DateTime.now());
 
+  // Return assignments due on a specific day, sorted by their due time.
   // Ignore the time portion when matching assignments to calendar days.
   List<Assignment> _assignmentsForDay(DateTime day) {
     final List<Assignment> assignments = widget.assignments.where((assignment) {
       return isSameDay(assignment.dueDate, day);
     }).toList();
 
+    // Display assignments with earlier due times first.
     assignments.sort(
       (first, second) => first.dueDate.compareTo(second.dueDate),
     );
@@ -35,6 +41,7 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
     return assignments;
   }
 
+  // Update the selected date and move the calendar to its month.
   void _selectDate(DateTime date) {
     setState(() {
       _selectedDate = DateUtils.dateOnly(date);
@@ -44,22 +51,27 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
 
   @override
   Widget build(BuildContext context) {
+    // Retrieve the current date and theme information used throughout the screen.
     final DateTime today = DateUtils.dateOnly(DateTime.now());
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
     final TextTheme textTheme = theme.textTheme;
     final MaterialLocalizations labels = MaterialLocalizations.of(context);
 
+    // Set the default calendar range to five years before and after the current year.
     DateTime firstDate = DateTime(today.year - 5, 1, 1);
     DateTime lastDate = DateTime(today.year + 5, 12, 31);
 
+    // Store the number of assignments due on each date.
     final Map<DateTime, int> deadlineCounts = {};
 
+    // Count deadlines for each day and expand the calendar range if needed.
     for (final Assignment assignment in widget.assignments) {
       final DateTime day = DateUtils.dateOnly(assignment.dueDate);
 
       deadlineCounts[day] = (deadlineCounts[day] ?? 0) + 1;
 
+      // Make sure assignments outside the default range can still be displayed.
       if (day.isBefore(firstDate)) firstDate = day;
       if (day.isAfter(lastDate)) lastDate = day;
     }
@@ -70,8 +82,10 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
       if (date.isAfter(lastDate)) lastDate = date;
     }
 
+    // Sort the dates containing deadlines for the quick-selection chips.
     final List<DateTime> deadlineDates = deadlineCounts.keys.toList()..sort();
 
+    // Retrieve the assignments due on the currently selected date.
     final List<Assignment> selectedAssignments = _assignmentsForDay(
       _selectedDate,
     );
@@ -82,6 +96,7 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Calendar heading and instructions.
         Text('Deadline calendar', style: textTheme.titleLarge),
         const SizedBox(height: 8),
         const Text(
@@ -90,20 +105,27 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
         ),
         const SizedBox(height: 12),
 
+        // Display the monthly calendar inside a card.
         Card(
           child: Padding(
             padding: const EdgeInsets.all(8),
             child: TableCalendar<Assignment>(
+              // Set the available date range and the currently displayed month.
               firstDay: firstDate,
               lastDay: lastDate,
               focusedDay: _focusedDate,
               currentDay: today,
+
+              // Keep the calendar in monthly view without allowing format changes.
               calendarFormat: CalendarFormat.month,
               availableCalendarFormats: const {CalendarFormat.month: 'Month'},
               startingDayOfWeek: StartingDayOfWeek.sunday,
+
+              // Adjust calendar dimensions based on the user's text settings.
               rowHeight: rowHeight,
               daysOfWeekHeight: MediaQuery.textScalerOf(context).scale(24),
 
+              // Customize the calendar's month heading and navigation arrows.
               headerStyle: HeaderStyle(
                 formatButtonVisible: false,
                 titleCentered: true,
@@ -118,11 +140,13 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
                 ),
               ),
 
+              // Apply theme colours to weekday and weekend labels.
               daysOfWeekStyle: DaysOfWeekStyle(
                 weekdayStyle: TextStyle(color: colors.onSurfaceVariant),
                 weekendStyle: TextStyle(color: colors.onSurfaceVariant),
               ),
 
+              // Style regular, selected and current-day calendar cells.
               calendarStyle: CalendarStyle(
                 outsideDaysVisible: false,
                 defaultTextStyle: TextStyle(color: colors.onSurface),
@@ -139,6 +163,7 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
                 todayTextStyle: TextStyle(color: colors.onSecondaryContainer),
               ),
 
+              // Highlight the date currently selected by the user.
               selectedDayPredicate: (day) {
                 return isSameDay(day, _selectedDate);
               },
@@ -146,6 +171,7 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
               // Events determine which dates receive deadline dots.
               eventLoader: _assignmentsForDay,
 
+              // Update both the selected date and the calendar's focused date.
               onDaySelected: (selectedDay, focusedDay) {
                 setState(() {
                   _selectedDate = DateUtils.dateOnly(selectedDay);
@@ -158,8 +184,10 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
                 _focusedDate = DateUtils.dateOnly(focusedDay);
               },
 
+              // Customize the small markers displayed beneath dates with deadlines.
               calendarBuilders: CalendarBuilders<Assignment>(
                 markerBuilder: (context, day, assignments) {
+                  // Do not display a marker when the date has no assignments.
                   if (assignments.isEmpty) return null;
 
                   // One dot marks a date with one or more deadlines.
@@ -210,6 +238,8 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
             ),
           ],
         ),
+
+        // Provide a shortcut for returning to the current date.
         Align(
           alignment: Alignment.centerRight,
           child: TextButton.icon(
@@ -227,10 +257,12 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
+                // Create a selectable chip for every date containing deadlines.
                 for (final DateTime date in deadlineDates)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
+                      // Show the formatted date and the number of deadlines.
                       label: Text(
                         '${labels.formatMediumDate(date)} '
                         '(${deadlineCounts[date]})',
@@ -245,6 +277,7 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
           const SizedBox(height: 20),
         ],
 
+        // Show the selected date and the number of matching assignments.
         Text(
           '${labels.formatMediumDate(_selectedDate)} — '
           '${selectedAssignments.length} '
@@ -253,6 +286,7 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
         ),
         const SizedBox(height: 8),
 
+        // Display a message when no assignments match the selected date.
         if (selectedAssignments.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 20),
@@ -260,11 +294,17 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
           ),
 
         // Parent callbacks preserve shared storage, notifications and Undo.
+        // Display each assignment due on the selected date.
         for (final Assignment assignment in selectedAssignments)
           Card(
             child: CheckboxListTile(
+              // Reflect whether the assignment has already been completed.
               value: assignment.isCompleted,
+
+              // Notify the parent when the completion checkbox is changed.
               onChanged: (_) => widget.onToggle(assignment),
+
+              // Strike through the title of completed assignments.
               title: Text(
                 assignment.title,
                 style: TextStyle(
@@ -273,6 +313,8 @@ class _AssignmentCalendarState extends State<AssignmentCalendar> {
                       : null,
                 ),
               ),
+
+              // Show the course, due time and priority below the assignment title.
               subtitle: Text(
                 '${assignment.course}\n'
                 'Due ${TimeOfDay.fromDateTime(assignment.dueDate).format(context)}'

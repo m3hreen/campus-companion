@@ -11,6 +11,7 @@ import 'campus_map_screen.dart';
 class CampusDirectoryScreen extends StatefulWidget {
   const CampusDirectoryScreen({super.key});
 
+  // Creates the mutable state associated with the campus directory screen.
   @override
   State<CampusDirectoryScreen> createState() => _CampusDirectoryScreenState();
 }
@@ -30,12 +31,14 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
   // Location names identify favourites in the bundled directory.
   final Set<String> _favorites = {};
 
+  // Initializes the screen and loads previously saved favourites.
   @override
   void initState() {
     super.initState();
     _loadFavorites();
   }
 
+  // Releases the search controller when the screen is removed.
   @override
   void dispose() {
     // Release the controller when this screen is removed.
@@ -47,6 +50,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
   // FAVOURITES STORAGE
   // --------------------------------------------------
 
+  // Retrieves the saved favourite location names from local storage.
   Future<void> _loadFavorites() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -61,6 +65,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
     });
   }
 
+  // Adds or removes a location from favourites and saves the updated list.
   Future<void> _toggleFavorite(String name) async {
     // Update the visible heart and favourites filter immediately.
     setState(() {
@@ -317,6 +322,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
   // COMBINED FILTERING
   // --------------------------------------------------
 
+  // Returns locations matching the current search, category and favourites filters.
   List<CampusLocation> get _filteredLocations {
     final String query = _searchController.text.toLowerCase();
 
@@ -338,6 +344,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
     }).toList();
   }
 
+  // Navigates to the campus map and focuses on the selected location.
   void _openMaps(CampusLocation location) {
     Navigator.push(
       context,
@@ -352,8 +359,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
   // OPEN LOCATION DETAILS
   // --------------------------------------------------
 
-  // Opens the details page. Used by both the list rows and the grid tiles,
-  // so the navigation code only exists in one place.
+  // Opens the details page and passes the favourite and map actions to it.
   void _openDetails(CampusLocation location) {
     Navigator.push<void>(
       context,
@@ -374,8 +380,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
   // LOCATION TILE (USED BY BOTH LIST AND GRID)
   // --------------------------------------------------
 
-  // Builds one location. grid = true gives the compact grid tile,
-  // grid = false gives the list row you already had.
+  // Builds a location tile in either list or grid layout.
   Widget _buildLocationTile(CampusLocation location, {required bool grid}) {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -477,6 +482,7 @@ class _CampusDirectoryScreenState extends State<CampusDirectoryScreen> {
   // BUILD DIRECTORY SCREEN
   // --------------------------------------------------
 
+  // Builds the directory interface, including search, filters and results.
   @override
   Widget build(BuildContext context) {
     const List<String> categories = [
@@ -676,6 +682,7 @@ class CampusLocationDetails extends StatefulWidget {
   final VoidCallback onFavoriteChanged;
   final VoidCallback onOpenMaps;
 
+  // Creates the mutable state associated with the location details page.
   @override
   State<CampusLocationDetails> createState() => _CampusLocationDetailsState();
 }
@@ -683,6 +690,7 @@ class CampusLocationDetails extends StatefulWidget {
 class _CampusLocationDetailsState extends State<CampusLocationDetails> {
   late bool _isFavorite;
 
+  // Initializes the local favourite status using the value passed by the directory.
   @override
   void initState() {
     super.initState();
@@ -691,6 +699,7 @@ class _CampusLocationDetailsState extends State<CampusLocationDetails> {
     _isFavorite = widget.isFavorite;
   }
 
+  // Builds the location details page with its description, address and actions.
   @override
   Widget build(BuildContext context) {
     final CampusLocation location = widget.location;

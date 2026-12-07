@@ -15,6 +15,7 @@ class CampusMapScreen extends StatefulWidget {
     this.initialLocation,
   });
 
+  // Creates the mutable state associated with the campus map screen.
   @override
   State<CampusMapScreen> createState() => _CampusMapScreenState();
 }
@@ -28,6 +29,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
   List<CampusLocation> get _mappedLocations =>
       widget.locations.where((location) => location.point != null).toList();
 
+  // Initializes the map and selects the location passed from the directory, if available.
   @override
   void initState() {
     super.initState();
@@ -36,6 +38,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     }
   }
 
+  // Releases the map controller when the screen is removed.
   @override
   void dispose() {
     _controller.dispose();
@@ -87,6 +90,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     );
   }
 
+  // Builds the interactive map with location markers and map attribution.
   Widget _buildMap() {
     final selected = _selected;
 
@@ -140,6 +144,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     );
   }
 
+  // Builds a scrollable list of campus locations that can be selected on the map.
   Widget _buildLocationList() {
     return ListView(
       children: [
@@ -155,6 +160,7 @@ class _CampusMapScreenState extends State<CampusMapScreen> {
     );
   }
 
+  // Builds the campus map screen with the map, selected location and location list.
   @override
   Widget build(BuildContext context) {
     return Scaffold(

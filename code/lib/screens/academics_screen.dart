@@ -33,6 +33,7 @@ class AcademicsScreen extends StatefulWidget {
   final ValueChanged<Assignment> onToggle;
 
   @override
+  // Creates the state object that manages the academics screen.
   State<AcademicsScreen> createState() => _AcademicsScreenState();
 }
 
@@ -48,6 +49,7 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
   // false = courses shown as a list, true = courses shown as a grid.
   bool _courseGridView = false;
   @override
+  // Updates the screen state when its parent supplies new courses or assignments.
   void didUpdateWidget(covariant AcademicsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
 
@@ -57,12 +59,14 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
     }
   }
 
+  // Selects a course filter, or clears it to show all courses.
   void _selectCourse(String? course) {
     setState(() {
       _selectedCourse = course;
     });
   }
 
+  // Returns assignments matching the selected course and completion filter, sorted by due date.
   List<Assignment> _getVisibleAssignments() {
     // Filter a separate list without changing the parent's shared data.
     final List<Assignment> visible = widget.assignments.where((assignment) {
@@ -83,6 +87,7 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
   // ASSIGNMENT LIST CARD
   // --------------------------------------------------
 
+  // Builds a card showing an assignment's details and available actions.
   Widget _buildAssignmentCard(BuildContext context, Assignment assignment) {
     final DateTime dueDate = assignment.dueDate;
     final String date = '${dueDate.day}/${dueDate.month}/${dueDate.year}';
@@ -145,6 +150,7 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
 
   // Builds one course tile. Pass null to build the "All courses" tile.
   // grid = true gives the compact grid layout, false gives the list row.
+  // Builds a selectable course tile in either list or grid layout.
   Widget _buildCourseTile(String? course, {required bool grid}) {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -290,6 +296,7 @@ class _AcademicsScreenState extends State<AcademicsScreen> {
   // --------------------------------------------------
 
   @override
+  // Builds the courses and assignments screen, including its filters and view controls.
   Widget build(BuildContext context) {
     final List<Assignment> visible = _getVisibleAssignments();
     final TextTheme textTheme = Theme.of(context).textTheme;

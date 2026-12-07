@@ -30,6 +30,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenStudy;
   final ValueChanged<Assignment> onToggleAssignment;
 
+  // Builds the home dashboard with study goals, quick actions and assignment progress.
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
@@ -126,6 +127,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  // Builds the assignment progress card using the completed and total assignment counts.
   Widget _buildProgressCard(
     ColorScheme colors,
     int completedCount,

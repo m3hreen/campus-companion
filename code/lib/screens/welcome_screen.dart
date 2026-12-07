@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 // Introduces the app before the user opens the main screen.
 class WelcomeScreen extends StatelessWidget {
+  // Creates the welcome screen with a callback for the Begin button.
   const WelcomeScreen({
     super.key,
     required this.onBegin,
@@ -10,6 +11,7 @@ class WelcomeScreen extends StatelessWidget {
   // The app passes in what should happen when the user taps Begin.
   final VoidCallback onBegin;
 
+  // Builds the welcome screen and displays the app's introduction and Begin button.
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);

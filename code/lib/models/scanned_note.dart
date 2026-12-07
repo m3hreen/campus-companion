@@ -1,5 +1,6 @@
 // A scanned note: one PDF (made from one or more photos) linked to a course.
 class ScannedNote {
+  // Creates a scanned note with its details and associated file names.
   ScannedNote({
     required this.id,
     required this.title,
