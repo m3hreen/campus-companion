@@ -48,9 +48,11 @@ class NotificationService {
   // MainScreen will provide the action for opening an assignment.
   void Function(int assignmentId)? onAssignmentTapped;
 
-  // This implementation targets Android.
+  // Notifications are supported on Android and iOS.
   bool get isSupported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   // --------------------------------------------------
   // INITIALIZE WITHOUT ASKING FOR PERMISSION
@@ -76,6 +78,11 @@ class NotificationService {
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestSoundPermission: false,
+          requestBadgePermission: false,
+        ),
       ),
       onDidReceiveNotificationResponse: _onTap,
     );
@@ -90,7 +97,16 @@ class NotificationService {
 
     await initialize();
 
-    final AndroidFlutterLocalNotificationsPlugin? android = _plugin
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final ios = _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+      final permissions = await ios?.checkPermissions();
+      return permissions?.isEnabled ?? false;
+    }
+
+    final android = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >();
@@ -104,7 +120,21 @@ class NotificationService {
 
     await initialize();
 
-    final AndroidFlutterLocalNotificationsPlugin? android = _plugin
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final ios = _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+
+      return await ios?.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          ) ??
+          false;
+    }
+
+    final android = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >();
@@ -275,10 +305,15 @@ class NotificationService {
           importance: Importance.max,
           priority: Priority.high,
         ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+        ),
       ),
       payload: 'study_timer',
 
-      // Android manages delivery even while the app is backgrounded.
+      // This option controls Android scheduling.
       // Inexact alarms may arrive after the requested finish time.
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );

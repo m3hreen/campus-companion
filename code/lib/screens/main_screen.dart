@@ -174,13 +174,11 @@ class _MainScreenState extends State<MainScreen> {
             .toList();
 
         // Support older saves that do not contain notes.
-        final List<ScannedNote> notes = (data['notes'] as List? ?? [])
-            .map((item) {
-              return ScannedNote.fromJson(
-                Map<String, dynamic>.from(item as Map),
-              );
-            })
-            .toList();
+        final List<ScannedNote> notes = (data['notes'] as List? ?? []).map((
+          item,
+        ) {
+          return ScannedNote.fromJson(Map<String, dynamic>.from(item as Map));
+        }).toList();
 
         final int goalMinutes = data['goalMinutes'] as int? ?? 120;
         final bool remindersEnabled =
@@ -202,7 +200,7 @@ class _MainScreenState extends State<MainScreen> {
           ..clear()
           ..addAll(sessions);
 
-         _notes
+        _notes
           ..clear()
           ..addAll(notes);
 
@@ -297,7 +295,7 @@ class _MainScreenState extends State<MainScreen> {
           if (mounted) {
             setState(() {
               _notificationError =
-              'Data saved, but reminders could not be updated. '
+                  'Data saved, but reminders could not be updated. '
                   'Check the debug console for the actual error.';
             });
           }
@@ -633,7 +631,18 @@ class _MainScreenState extends State<MainScreen> {
     // Update the screen and save the changes.
     _updateAcademics(() {
       _courses[courseIndex] = newName;
+      // Rename saved study sessions without changing their time or date.
+      for (int i = 0; i < _sessions.length; i++) {
+        final StudySession old = _sessions[i];
 
+        if (old.course == course) {
+          _sessions[i] = StudySession(
+            course: newName,
+            seconds: old.seconds,
+            completedAt: old.completedAt,
+          );
+        }
+      }
       // Move this course's assignments to the new name.
       for (int i = 0; i < _assignments.length; i++) {
         final Assignment old = _assignments[i];
